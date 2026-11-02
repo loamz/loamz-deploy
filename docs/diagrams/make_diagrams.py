@@ -1,67 +1,109 @@
 #!/usr/bin/env python3
-"""Writes loamz-chat-agents.drawio: the Loamz Chat and Loamz Agents pages, in the style of the owner's Loamz Data page.
-Edit the ZONES below (they are read from the code, see docs/ARCHITECTURE.md), run this, open the file in draw.io."""
+"""Writes loamz.drawio (three pages: Loamz, Loamz Chat, Loamz Agents) and one SVG per page, from the boxes and arrows below.
+Few boxes on purpose: each page should be understood in half a minute. Edit PAGES, run this, open loamz.drawio in draw.io."""
 from xml.sax.saxutils import escape
 
-BLUE, YELLOW, PURPLE, GREEN, GREY = "#dae8fc;strokeColor=#6c8ebf", "#fff2cc;strokeColor=#d6b656", "#e1d5e7;strokeColor=#9673a6", "#d5e8d4;strokeColor=#82b366", "#f5f5f5;strokeColor=#666666"
-BOX = "rounded=0;whiteSpace=wrap;html=1;fontSize=11;"
-ZONE = "rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;"
+COLORS = {"person": "#dae8fc;strokeColor=#6c8ebf", "engine": "#fff2cc;strokeColor=#d6b656", "store": "#d5e8d4;strokeColor=#82b366",
+          "ext": "#f5f5f5;strokeColor=#666666", "id": "#e1d5e7;strokeColor=#9673a6", "plan": "#ffffff;strokeColor=#999999;dashed=1"}
+FILL = {"person": ("#dae8fc", "#6c8ebf"), "engine": ("#fff2cc", "#d6b656"), "store": ("#d5e8d4", "#82b366"),
+        "ext": ("#f5f5f5", "#666666"), "id": ("#e1d5e7", "#9673a6"), "plan": ("#ffffff", "#999999")}
 
+# id: (label, x, y, w, h, kind)   edge: (from, to, label, dashed)
 PAGES = {
+    "Loamz": {
+        "w": 1000, "h": 520,
+        "nodes": {
+            "people": ("People\nbrowser · phone", 400, 20, 200, 60, "person"),
+            "kc": ("Keycloak: one sign-in for everything\na Keycloak organization is a tenant", 280, 120, 440, 64, "id"),
+            "chat": ("Chat\nend-to-end encrypted messenger", 30, 250, 250, 80, "engine"),
+            "agents": ("Agents\nthe model and its tools", 375, 250, 250, 80, "engine"),
+            "data": ("Data\ngoverned tables and SQL", 720, 250, 250, 80, "engine"),
+            "plat": ("Platform: plans, limits, billing", 40, 420, 380, 56, "plan"),
+            "reg": ("Registry: one file per product", 580, 420, 380, 56, "plan"),
+        },
+        "edges": [("people", "kc", "sign in", False), ("chat", "agents", "asks", False), ("agents", "data", "as the person", False),
+                  ("plat", "agents", "", True), ("plat", "chat", "", True), ("plat", "data", "", True), ("reg", "agents", "", True), ("reg", "data", "", True)],
+        "note": "Data never calls Agents or Chat. Each product is its own repository and its own server.",
+    },
     "Loamz Chat": {
-        "title": "Loamz Chat",
-        "top": ("Governance", YELLOW, ["Sign-in (Keycloak, chat-auth)", "Device identity + authority (chat-identity)", "Tenants (Keycloak organization)",
-                                          "Access gate (approval, founders)", "Agent badge (loamz_kind)", "Rate limits", "Backup (encrypted, B2)", "Legal (privacy, terms)"]),
-        "mid": ("Users", BLUE, ["Web app (React + WASM core)", "Android app (planned)", "People + contacts", "Groups and 1:1 chats", "AI agents as members (chat-bridge)", "Agent console (shared UI)"]),
-        "left": ("Core", PURPLE, ["chat-core: OpenMLS client (E2EE)", "chat-core-wasm (in the browser)", "chat-server: relay + API", "chat-events: outbox, idempotent consumers", "chat-bridge: one process per agent", "chat-proto: versioned wire types"]),
-        "right": ("Storage", GREEN, ["Postgres (chat-store-pg: events, relay state)", "Encrypted blobs (photos, voice, under 10 MB backed up)", "Device vault (keys, in the browser)", "Recovery code + backup file", "Device authority key (back up!)"]),
-        "data": "ciphertext only: the server never holds message keys",
+        "w": 1000, "h": 520,
+        "nodes": {
+            "app": ("Browser app\nReact + encrypted core (WASM)\nkeys never leave the device", 30, 40, 250, 90, "person"),
+            "kc": ("Keycloak\nsign-in (Google or work email)", 30, 300, 250, 70, "id"),
+            "srv": ("chat-server\nrelays ciphertext\nnever reads a message", 390, 40, 240, 90, "engine"),
+            "pg": ("Postgres\nevents, who is in which chat", 700, 20, 260, 60, "store"),
+            "blobs": ("Encrypted files\nphotos, voice notes", 700, 110, 260, 60, "store"),
+            "bridge": ("chat-bridge\none per AI agent\nthe agent is a visible member", 380, 240, 240, 90, "engine"),
+            "agents": ("Agents server", 740, 265, 220, 60, "ext"),
+            "auth": ("Device authority key\nsigns which devices are real\nback it up", 390, 410, 240, 80, "store"),
+        },
+        "edges": [("app", "srv", "encrypted", False), ("srv", "pg", "", False), ("srv", "blobs", "", False), ("app", "kc", "sign in", False),
+                  ("srv", "kc", "checks token", True), ("srv", "bridge", "the agent's chats", False), ("bridge", "agents", "asks", False)],
+        "note": "Only devices can read messages: the server carries them but cannot open them.",
     },
     "Loamz Agents": {
-        "title": "Loamz Agents",
-        "top": ("Governance", YELLOW, ["Token verifier (loamz.server.agents.auth)", "Token exchange broker (RFC 8693)", "Entitlements (per tenant plan)", "Rate limit + daily allowance",
-                                          "Approvals (human in the loop)", "GDPR erase", "Admin + health", "Tool registry (products, MCP)"]),
-        "mid": ("Agent", BLUE, ["Agent directory (agents, avatars, delegation)", "Conversations (threads, runs, tasks, branches)", "Skills + Marketplace", "Connections (connectors, MCP)",
-                                  "People (memory, preferences, usage)", "Messaging (agent chats, feed, push)"]),
-        "left": ("Compute", PURPLE, ["Runtime kernel (durable runs, worker)", "Providers (LLM, files, Redis, TTS)", "Toolkit (web, code, MCP, compute)", "Code interpreter (sandbox, no credentials)",
-                                      "Data tools (tables, describe, SQL via Loamz Data)", "Automation (schedules, triggers, pipelines)"]),
-        "right": ("Storage", GREEN, ["Postgres (loamz_agents: threads, runs, tasks, graph)", "Knowledge (documents, RAG, enrichment: loamz-engine)", "Workspace (files, artifacts, versions)",
-                                      "Memory (per person)", "Sealing key (seals stored content)", "File store (local folder)"]),
-        "data": "reaches Loamz Data only as the person, by token exchange",
+        "w": 1000, "h": 560,
+        "nodes": {
+            "ui": ("Chat console\n(and Data's Home box)", 40, 40, 220, 70, "person"),
+            "api": ("Agents API\nchecks the token and the limits\nper minute · per person · per plan", 330, 30, 300, 90, "engine"),
+            "run": ("Run engine\na durable loop:\nthe model thinks, calls a tool, reads the result", 330, 200, 300, 100, "engine"),
+            "model": ("Model\nOpenAI · Anthropic · Gemini", 740, 205, 220, 70, "ext"),
+            "ask": ("Ask the person first\nfor anything that changes things", 40, 210, 220, 70, "person"),
+            "tools": ("Tools\nweb · files · code in a sandbox\nproducts over MCP", 330, 390, 300, 90, "engine"),
+            "data": ("Loamz Data\nsees only what that person may see", 740, 390, 220, 80, "ext"),
+            "pg": ("Postgres\nthreads · runs · memory · knowledge", 740, 30, 220, 80, "store"),
+        },
+        "edges": [("ui", "api", "ask", False), ("api", "run", "start a run", False), ("run", "model", "", False), ("run", "tools", "calls", False),
+                  ("tools", "data", "as the person", False), ("run", "ask", "waits for yes", True), ("run", "pg", "saves everything", True)],
+        "note": "Agents holds no credential for Data: for each call it trades the person's token for one meant only for Data.",
     },
 }
 
-def cell(i, value, style, x, y, w, h, parent="1", vertex=True):
-    return f'<mxCell id="{i}" value="{escape(value)}" style="{style}" vertex="1" parent="{parent}"><mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>'
+def lines(label):
+    return label.split("\n")
 
-def zone(prefix, x, y, w, label, color, items, cols, cells):
-    rows = -(-len(items) // cols)
-    h = 50 + rows * 60
-    cells.append(cell(f"{prefix}z", "", ZONE, x, y, w, h))
-    cells.append(cell(f"{prefix}l", label, f"{BOX}fillColor={color};", x + w / 2 - 50, y - 12, 100, 24))
-    bw = (w - 20 * (cols + 1)) / cols
-    for n, item in enumerate(items):
-        cells.append(cell(f"{prefix}{n}", item, BOX + "fillColor=#ffffff;", x + 20 + (n % cols) * (bw + 20), y + 30 + (n // cols) * 60, bw, 44))
-    return h
-
-def page(key, spec, n):
+def drawio(spec, n, name):
     cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
-    W = 1000
-    cells.append(cell("outer", "", "rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=none;", 0, 0, W + 40, 900))
-    cells.append(cell("title", spec["title"], f"{BOX}fillColor={BLUE};", W / 2 - 40, -12, 120, 26))
-    y = 40
-    label, color, items = spec["top"]; h1 = zone("t", 20, y, W, label, color, items, 4, cells); y += h1 + 40
-    label, color, items = spec["mid"]; h2 = zone("m", 20, y, W, label, color, items, 3, cells); y += h2 + 40
-    cw = (W - 40) / 2
-    hl = zone("l", 20, y, cw, *spec["left"], 2, cells)
-    hr = zone("r", 20 + cw + 40, y, cw, *spec["right"], 2, cells)
-    for tgt in ("m",):
-        cells.append(f'<mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;" edge="1" parent="1" source="tz" target="mz"><mxGeometry relative="1" as="geometry"/></mxCell>')
-    cells.append(f'<mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;" edge="1" parent="1" source="mz" target="lz"><mxGeometry relative="1" as="geometry"/></mxCell>')
-    cells.append(f'<mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;" edge="1" parent="1" source="mz" target="rz"><mxGeometry relative="1" as="geometry"/></mxCell>')
-    cells.append(cell("note", spec["data"], f"{BOX}fillColor={GREY};fontStyle=2;", 20, y + max(hl, hr) + 20, W, 30))
-    return f'<diagram id="p{n}" name="{key}"><mxGraphModel grid="1" gridSize="10" pageWidth="1100" pageHeight="1000"><root>{"".join(cells)}</root></mxGraphModel></diagram>'
+    for k, (label, x, y, w, h, kind) in spec["nodes"].items():
+        cells.append(f'<mxCell id="{k}" value="{escape(label).replace(chr(10), "&lt;br&gt;")}" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor={COLORS[kind]};" vertex="1" parent="1"><mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
+    for i, (a, b, label, dashed) in enumerate(spec["edges"]):
+        style = "endArrow=classic;html=1;fontSize=11;" + ("dashed=1;strokeColor=#999999;" if dashed else "strokeWidth=2;")
+        cells.append(f'<mxCell id="e{i}" value="{escape(label)}" style="{style}" edge="1" parent="1" source="{a}" target="{b}"><mxGeometry relative="1" as="geometry"/></mxCell>')
+    cells.append(f'<mxCell id="note" value="{escape(spec["note"])}" style="text;html=1;fontStyle=2;fontSize=12;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="{spec["h"] - 40}" width="{spec["w"] - 80}" height="30" as="geometry"/></mxCell>')
+    return f'<diagram id="p{n}" name="{escape(name)}"><mxGraphModel grid="0" pageWidth="{spec["w"]}" pageHeight="{spec["h"]}"><root>{"".join(cells)}</root></mxGraphModel></diagram>'
 
-out = '<mxfile host="app.diagrams.net">' + "".join(page(k, v, i) for i, (k, v) in enumerate(PAGES.items())) + "</mxfile>\n"
-open("loamz-chat-agents.drawio", "w").write(out)
-print("wrote loamz-chat-agents.drawio")
+def edge_point(n, toward):
+    _, x, y, w, h, _ = n
+    cx, cy = x + w / 2, y + h / 2
+    tx, ty = toward
+    dx, dy = tx - cx, ty - cy
+    s = min((w / 2) / abs(dx) if dx else 1e9, (h / 2) / abs(dy) if dy else 1e9)
+    return cx + dx * s, cy + dy * s
+
+def svg(spec, name):
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{spec["w"]}" height="{spec["h"]}" font-family="Helvetica,Arial,sans-serif">',
+           '<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>',
+           f'<rect width="100%" height="100%" fill="#fff"/><text x="{spec["w"] / 2}" y="16" text-anchor="middle" font-size="14" font-weight="bold">{escape(name)}</text>']
+    nodes = spec["nodes"]
+    for a, b, label, dashed in spec["edges"]:
+        na, nb = nodes[a], nodes[b]
+        ca = (na[1] + na[3] / 2, na[2] + na[4] / 2); cb = (nb[1] + nb[3] / 2, nb[2] + nb[4] / 2)
+        (x1, y1), (x2, y2) = edge_point(na, cb), edge_point(nb, ca)
+        out.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="{"#999" if dashed else "#444"}" stroke-width="{1.5 if dashed else 2.5}" {"stroke-dasharray=\"6 4\"" if dashed else ""} marker-end="url(#a)"/>')
+        if label:
+            out.append(f'<text x="{(x1 + x2) / 2:.0f}" y="{(y1 + y2) / 2 - 5:.0f}" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">{escape(label)}</text>')
+    for label, x, y, w, h, kind in nodes.values():
+        fill, stroke = FILL[kind]
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="1.5" {"stroke-dasharray=\"5 3\"" if kind == "plan" else ""}/>')
+        ls = lines(label)
+        top = y + h / 2 - (len(ls) - 1) * 8
+        for i, l in enumerate(ls):
+            out.append(f'<text x="{x + w / 2}" y="{top + i * 16 + 4:.0f}" text-anchor="middle" font-size="{13 if i == 0 else 11}" {"font-weight=\"bold\"" if i == 0 else ""}>{escape(l)}</text>')
+    out.append(f'<text x="40" y="{spec["h"] - 18}" font-size="12" font-style="italic" fill="#444">{escape(spec["note"])}</text></svg>')
+    return "\n".join(out)
+
+if __name__ == "__main__":
+    open("loamz.drawio", "w").write('<mxfile host="app.diagrams.net">' + "".join(drawio(s, i, k) for i, (k, s) in enumerate(PAGES.items())) + "</mxfile>\n")
+    for k, s in PAGES.items():
+        open(f"{k.lower().replace(' ', '-')}.svg", "w").write(svg(s, k))
+    print("wrote loamz.drawio and", len(PAGES), "svg files")

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" font-family="Helvetica,Arial,sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/><text x="500.0" y="16" text-anchor="middle" font-size="14" font-weight="bold">Loamz</text>
+<line x1="500" y1="80" x2="500" y2="120" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="500" y="95" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">sign in</text>
+<line x1="280" y1="290" x2="375" y2="290" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="328" y="285" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">asks</text>
+<line x1="625" y1="290" x2="720" y2="290" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="672" y="285" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">as the person</text>
+<line x1="278" y1="420" x2="432" y2="330" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<line x1="217" y1="420" x2="174" y2="330" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<line x1="339" y1="420" x2="720" y2="322" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<line x1="722" y1="420" x2="568" y2="330" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<line x1="783" y1="420" x2="826" y2="330" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<rect x="400" y="20" width="200" height="60" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" />
+<text x="500.0" y="46" text-anchor="middle" font-size="13" font-weight="bold">People</text>
+<text x="500.0" y="62" text-anchor="middle" font-size="11" >browser · phone</text>
+<rect x="280" y="120" width="440" height="64" rx="10" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5" />
+<text x="500.0" y="148" text-anchor="middle" font-size="13" font-weight="bold">Keycloak: one sign-in for everything</text>
+<text x="500.0" y="164" text-anchor="middle" font-size="11" >a Keycloak organization is a tenant</text>
+<rect x="30" y="250" width="250" height="80" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" />
+<text x="155.0" y="286" text-anchor="middle" font-size="13" font-weight="bold">Chat</text>
+<text x="155.0" y="302" text-anchor="middle" font-size="11" >end-to-end encrypted messenger</text>
+<rect x="375" y="250" width="250" height="80" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" />
+<text x="500.0" y="286" text-anchor="middle" font-size="13" font-weight="bold">Agents</text>
+<text x="500.0" y="302" text-anchor="middle" font-size="11" >the model and its tools</text>
+<rect x="720" y="250" width="250" height="80" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" />
+<text x="845.0" y="286" text-anchor="middle" font-size="13" font-weight="bold">Data</text>
+<text x="845.0" y="302" text-anchor="middle" font-size="11" >governed tables and SQL</text>
+<rect x="40" y="420" width="380" height="56" rx="10" fill="#ffffff" stroke="#999999" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="230.0" y="452" text-anchor="middle" font-size="13" font-weight="bold">Platform: plans, limits, billing</text>
+<rect x="580" y="420" width="380" height="56" rx="10" fill="#ffffff" stroke="#999999" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="770.0" y="452" text-anchor="middle" font-size="13" font-weight="bold">Registry: one file per product</text>
+<text x="40" y="502" font-size="12" font-style="italic" fill="#444">Data never calls Agents or Chat. Each product is its own repository and its own server.</text></svg>
