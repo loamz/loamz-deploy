@@ -1,43 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
-<rect width="100%" height="100%" fill="#fff"/><text x="500.0" y="16" text-anchor="middle" font-size="14" font-weight="bold">Loamz Chat</text>
-<line x1="280" y1="85" x2="390" y2="85" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="335" y="80" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">encrypted</text>
-<line x1="630" y1="72" x2="700" y2="64" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="630" y1="106" x2="700" y2="118" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="155" y1="130" x2="155" y2="300" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="155" y="210" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">sign in</text>
-<line x1="446" y1="130" x2="205" y2="300" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<text x="325" y="210" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">checks token</text>
-<line x1="508" y1="130" x2="502" y2="240" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="505" y="180" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">the agent's chats</text>
-<line x1="620" y1="288" x2="740" y2="292" stroke="#444" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="680" y="285" text-anchor="middle" font-size="11" fill="#333" stroke="#fff" stroke-width="4" paint-order="stroke">asks</text>
-<rect x="30" y="40" width="250" height="90" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" />
-<text x="155.0" y="73" text-anchor="middle" font-size="13" font-weight="bold">Browser app</text>
-<text x="155.0" y="89" text-anchor="middle" font-size="11" >React + encrypted core (WASM)</text>
-<text x="155.0" y="105" text-anchor="middle" font-size="11" >keys never leave the device</text>
-<rect x="30" y="300" width="250" height="70" rx="10" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5" />
-<text x="155.0" y="331" text-anchor="middle" font-size="13" font-weight="bold">Keycloak</text>
-<text x="155.0" y="347" text-anchor="middle" font-size="11" >sign-in (Google or work email)</text>
-<rect x="390" y="40" width="240" height="90" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" />
-<text x="510.0" y="73" text-anchor="middle" font-size="13" font-weight="bold">chat-server</text>
-<text x="510.0" y="89" text-anchor="middle" font-size="11" >relays ciphertext</text>
-<text x="510.0" y="105" text-anchor="middle" font-size="11" >never reads a message</text>
-<rect x="700" y="20" width="260" height="60" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" />
-<text x="830.0" y="46" text-anchor="middle" font-size="13" font-weight="bold">Postgres</text>
-<text x="830.0" y="62" text-anchor="middle" font-size="11" >events, who is in which chat</text>
-<rect x="700" y="110" width="260" height="60" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" />
-<text x="830.0" y="136" text-anchor="middle" font-size="13" font-weight="bold">Encrypted files</text>
-<text x="830.0" y="152" text-anchor="middle" font-size="11" >photos, voice notes</text>
-<rect x="380" y="240" width="240" height="90" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" />
-<text x="500.0" y="273" text-anchor="middle" font-size="13" font-weight="bold">chat-bridge</text>
-<text x="500.0" y="289" text-anchor="middle" font-size="11" >one per AI agent</text>
-<text x="500.0" y="305" text-anchor="middle" font-size="11" >the agent is a visible member</text>
-<rect x="740" y="265" width="220" height="60" rx="10" fill="#f5f5f5" stroke="#666666" stroke-width="1.5" />
-<text x="850.0" y="299" text-anchor="middle" font-size="13" font-weight="bold">Agents server</text>
-<rect x="390" y="410" width="240" height="80" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" />
-<text x="510.0" y="438" text-anchor="middle" font-size="13" font-weight="bold">Device authority key</text>
-<text x="510.0" y="454" text-anchor="middle" font-size="11" >signs which devices are real</text>
-<text x="510.0" y="470" text-anchor="middle" font-size="11" >back it up</text>
-<text x="40" y="502" font-size="12" font-style="italic" fill="#444">Only devices can read messages: the server carries them but cannot open them.</text></svg>
+<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1164" height="630" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="520.0" y="10" width="140" height="26" fill="#dae8fc" stroke="#6c8ebf"/><text x="590.0" y="28" text-anchor="middle" font-size="13">Loamz Chat</text>
+<line x1="326" y1="258" x2="416" y2="330" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="371" y="288" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">ciphertext only</text>
+<line x1="190" y1="258" x2="190" y2="400" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="190" y="323" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">sign in</text>
+<line x1="580" y1="258" x2="580" y2="330" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="580" y="288" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">who may join</text>
+<line x1="760" y1="451" x2="810" y2="448" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="737" y1="330" x2="876" y2="214" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="806" y="266" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">the agent's chats</text>
+<line x1="350" y1="502" x2="400" y2="493" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="375" y="492" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">token</text>
+<line x1="350" y1="149" x2="400" y2="149" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="375" y="143" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">register</text>
+<rect x="30" y="40" width="320" height="218" fill="#fff" stroke="#222"/>
+<rect x="110.0" y="44" width="160" height="24" fill="#dae8fc" stroke="#6c8ebf"/><text x="190.0" y="61" text-anchor="middle" font-size="12">Clients</text>
+<rect x="40" y="76" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="97" text-anchor="middle" font-size="11">Web app (React)</text>
+<rect x="40" y="120" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="141" text-anchor="middle" font-size="11">Android app (planned)</text>
+<rect x="40" y="164" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="185" text-anchor="middle" font-size="11">Encrypted core (OpenMLS, in the browser)</text>
+<rect x="40" y="208" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="229" text-anchor="middle" font-size="11">Device vault (keys stay on the device)</text>
+<rect x="30" y="400" width="320" height="262" fill="#fff" stroke="#222"/>
+<rect x="110.0" y="404" width="160" height="24" fill="#fff2cc" stroke="#d6b656"/><text x="190.0" y="421" text-anchor="middle" font-size="12">Accounts and access</text>
+<rect x="40" y="436" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="457" text-anchor="middle" font-size="11">Sign-in (Keycloak: Google, work)</text>
+<rect x="40" y="480" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="501" text-anchor="middle" font-size="11">Access gate (approval, founders)</text>
+<rect x="40" y="524" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="545" text-anchor="middle" font-size="11">Consent and contacts</text>
+<rect x="40" y="568" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="589" text-anchor="middle" font-size="11">Blocks and reports</text>
+<rect x="40" y="612" width="300" height="34" fill="#fff" stroke="#222"/><text x="190" y="633" text-anchor="middle" font-size="11">Export and erase my data</text>
+<rect x="400" y="40" width="360" height="218" fill="#fff" stroke="#222"/>
+<rect x="500.0" y="44" width="160" height="24" fill="#ffe6cc" stroke="#d79b00"/><text x="580.0" y="61" text-anchor="middle" font-size="12">Devices and keys</text>
+<rect x="410" y="76" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="97" text-anchor="middle" font-size="11">Device registry</text>
+<rect x="410" y="120" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="141" text-anchor="middle" font-size="11">Authority: certifies each device</text>
+<rect x="410" y="164" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="185" text-anchor="middle" font-size="11">Key welcomes (joining a group)</text>
+<rect x="410" y="208" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="229" text-anchor="middle" font-size="11">Roster of a conversation</text>
+<rect x="400" y="330" width="360" height="262" fill="#fff" stroke="#222"/>
+<rect x="500.0" y="334" width="160" height="24" fill="#e1d5e7" stroke="#9673a6"/><text x="580.0" y="351" text-anchor="middle" font-size="12">chat-server (the relay)</text>
+<rect x="410" y="366" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="387" text-anchor="middle" font-size="11">Conversations (accept, leave)</text>
+<rect x="410" y="410" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="431" text-anchor="middle" font-size="11">Live stream: delivery to devices</text>
+<rect x="410" y="454" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="475" text-anchor="middle" font-size="11">Files: encrypted blobs</text>
+<rect x="410" y="498" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="519" text-anchor="middle" font-size="11">Push notifications</text>
+<rect x="410" y="542" width="340" height="34" fill="#fff" stroke="#222"/><text x="580" y="563" text-anchor="middle" font-size="11">Limits and storage quota</text>
+<rect x="810" y="40" width="340" height="174" fill="#fff" stroke="#222"/>
+<rect x="900.0" y="44" width="160" height="24" fill="#dae8fc" stroke="#6c8ebf"/><text x="980.0" y="61" text-anchor="middle" font-size="12">AI agents</text>
+<rect x="820" y="76" width="320" height="34" fill="#fff" stroke="#222"/><text x="980" y="97" text-anchor="middle" font-size="11">Agent bridge: one per agent</text>
+<rect x="820" y="120" width="320" height="34" fill="#fff" stroke="#222"/><text x="980" y="141" text-anchor="middle" font-size="11">A visible, removable member</text>
+<rect x="820" y="164" width="320" height="34" fill="#fff" stroke="#222"/><text x="980" y="185" text-anchor="middle" font-size="11">Asks the Agents server</text>
+<rect x="810" y="330" width="340" height="218" fill="#fff" stroke="#222"/>
+<rect x="900.0" y="334" width="160" height="24" fill="#d5e8d4" stroke="#82b366"/><text x="980.0" y="351" text-anchor="middle" font-size="12">Storage</text>
+<rect x="820" y="366" width="320" height="34" fill="#fff" stroke="#222"/><text x="980" y="387" text-anchor="middle" font-size="11">Postgres (events, rosters, accounts)</text>
+<rect x="820" y="410" width="320" height="34" fill="#fff" stroke="#222"/><text x="980" y="431" text-anchor="middle" font-size="11">Encrypted blobs (photos, voice)</text>
+<rect x="820" y="454" width="320" height="34" fill="#fff" stroke="#222"/><text x="980" y="475" text-anchor="middle" font-size="11">Event outbox (reliable delivery)</text>
+<rect x="820" y="498" width="320" height="34" fill="#fff" stroke="#222"/><text x="980" y="519" text-anchor="middle" font-size="11">Backups: encrypted, B2 + Oracle archive</text>
+<text x="30" y="676" font-size="12" font-style="italic" fill="#444">Only devices can read messages: the server carries them but cannot open them. Back up the Authority key and the encryption key of the backups.</text>
+</svg>
