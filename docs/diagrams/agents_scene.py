@@ -53,11 +53,10 @@ def scene():
     shapes.append(node("edge", "Edge\nauth · limits · stream", 230, 320, 120, 70, YELLOW, bold=True, size=11))
     edges.append(("trig1", "edge", "", False))
     edges.append(("edge", "observe", "start", False))
-    # sub-agents
-    shapes.append(node("sub_t", "Sub-agents", 40, 520, 170, 24, ORANGE, bold=True, size=11))
-    shapes.append(node("sub1", "spawn", 50, 556, 70, 70, ORANGE, kind="ellipse", size=11))
-    shapes.append(node("sub2", "handoff", 130, 556, 70, 70, ORANGE, kind="ellipse", size=11))
-    edges.append(("observe", "sub_t", "", True))
+    # other agents: one way only, asked like a tool, answered in a conversation of its own
+    shapes.append(node("sub_t", "Other agents", 40, 520, 170, 24, ORANGE, bold=True, size=11))
+    shapes.append(node("sub1", "Agent B\nown role · tools", 50, 556, 150, 64, ORANGE, kind="ellipse", size=11))
+    edges.append(("tools", "sub1", "ask_agent", False))
     # models
     shapes.append(node("mod_t", "Models", 1010, 300, 260, 24, GREY, bold=True, size=11))
     shapes += chips("mod", ["OpenAI", "OpenAI-compatible", "Anthropic", "Gemini"], 1010, 332, 260, 34, 2)
