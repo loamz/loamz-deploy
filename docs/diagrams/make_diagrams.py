@@ -37,25 +37,29 @@ PAGES = {
         "note": "Only devices can read messages. Back up the device authority key and the backup encryption key.",
     },
     "Loamz Agents": {
-        "w": 1100, "h": 860,
+        "w": 1100, "h": 1060,
         "groups": {
-            "callers": ("Callers", "blue", 40, 40, 300, 1, ["Chat console", "Data's Home box", "Chat agents"]),
-            "front": ("API", "yellow", 400, 40, 300, 1, ["Token check", "Limits and plan", "Approvals: ask before risky acts"]),
-            "engine": ("Run engine", "purple", 400, 290, 300, 1, ["Models", "Context management", "Memory and skills"]),
-            "tools": ("Tools", "orange", 40, 290, 300, 1, ["Web and files", "Code in a sandbox", "Data tools", "Products over MCP"]),
-            "store": ("Storage", "green", 760, 290, 300, 1, ["Postgres: threads, runs", "Knowledge: documents", "Sealing key"]),
-            "data": ("Loamz Data", "grey", 40, 600, 300, 1, ["Sees only what that person may see"]),
-            "models": ("Model vendors", "grey", 400, 600, 300, 1, ["OpenAI · Anthropic · Gemini"]),
+            "callers": ("Callers", "blue", 40, 50, 300, 1, ["Chat console", "Data's Home box", "Chat agents"]),
+            "front": ("Front door", "yellow", 400, 50, 300, 1, ["Token check: who is asking", "Limits and plan", "Safety checks"]),
+            "agents": ("Agents: what a person makes", "orange", 760, 50, 300, 1, ["Profile: role, instructions, model", "Abilities it was given", "Teams: agents that delegate", "Templates and marketplace"]),
+            "abilities": ("Abilities: what an agent can use", "purple", 40, 360, 300, 1, ["Web, files, code in a sandbox", "Data: SQL as the person", "Connectors and products (MCP)", "Skills: expert instructions", "Knowledge: documents", "Memory of the person"]),
+            "engine": ("Run engine", "purple", 400, 360, 300, 1, ["A conversation is a durable run", "The model thinks, uses a tool, reads the result", "Pauses for the person's yes", "Resumes after a restart"]),
+            "auto": ("Works without you", "orange", 760, 360, 300, 1, ["Schedules", "Triggers", "Pipelines", "Agent chats and feed"]),
+            "store": ("Storage", "green", 400, 680, 300, 1, ["Postgres: threads, runs, memory", "Workspace files and versions", "Sealing key"]),
+            "out": ("Outside", "grey", 40, 760, 300, 1, ["Loamz Data (as the person)", "MCP products", "Model vendors"]),
         },
-        "edges": [("callers", "front", "", False), ("front", "engine", "", False), ("engine", "tools", "", False), ("engine", "store", "", False),
-                  ("tools", "data", "as the person", False), ("engine", "models", "", False)],
-        "note": "Agents holds no credential for Data: for each call it trades the person's token for one meant only for Data.",
+        "edges": [("callers", "front", "", False), ("front", "agents", "", False), ("agents", "engine", "", False), ("engine", "abilities", "uses", False),
+                  ("auto", "engine", "starts runs", False), ("engine", "store", "saves", False), ("abilities", "out", "token exchange", False), ("engine", "out", "", True)],
+        "note": "An agent is a role plus instructions plus abilities. Agents holds no credential for Data: for each call it trades the person's token for one meant only for Data.",
     },
 }
 
 # plain look: white boxes and black lines, like the owner's own diagram
 COLOR = {k: ("#ffffff", "#222222") for k in COLOR}
 HEAD, ROW, GAP = 30, 40, 14
+
+def chip(label):
+    return max(160, len(label) * 7 + 24)
 
 def layout(g):
     label, color, x, y, w, cols, parts = g
@@ -97,7 +101,7 @@ def svg(spec, name):
         label, color, x, y, w, _, _ = g
         fill, stroke = COLOR[color]
         out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff" stroke="#222"/>')
-        out.append(f'<rect x="{x + w / 2 - 80}" y="{y + 4}" width="160" height="24" fill="{fill}" stroke="{stroke}"/><text x="{x + w / 2}" y="{y + 21}" text-anchor="middle" font-size="12">{escape(label)}</text>')
+        out.append(f'<rect x="{x + w / 2 - chip(label) / 2}" y="{y + 4}" width="{chip(label)}" height="24" fill="{fill}" stroke="{stroke}"/><text x="{x + w / 2}" y="{y + 21}" text-anchor="middle" font-size="12">{escape(label)}</text>')
         for p, bx, by, bw, bh in boxes:
             out.append(f'<rect x="{bx:.0f}" y="{by:.0f}" width="{bw:.0f}" height="{bh}" fill="#fff" stroke="#222" {"stroke-dasharray=\"5 3\"" if "(planned)" in p else ""}/><text x="{bx + bw / 2:.0f}" y="{by + bh / 2 + 4:.0f}" text-anchor="middle" font-size="11">{escape(p)}</text>')
     if spec.get("note"):
@@ -115,7 +119,7 @@ def drawio(spec, n, name):
         label, color, x, y, w, _, _ = g
         fill, stroke = COLOR[color]
         cells.append(f'<mxCell id="{k}" value="" style="fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
-        cells.append(f'<mxCell id="{k}_l" value="{escape(label)}" style="whiteSpace=wrap;html=1;fontSize=12;fillColor={fill};strokeColor={stroke};" vertex="1" parent="1"><mxGeometry x="{x + w / 2 - 80}" y="{y + 4}" width="160" height="24" as="geometry"/></mxCell>')
+        cells.append(f'<mxCell id="{k}_l" value="{escape(label)}" style="whiteSpace=wrap;html=1;fontSize=12;fillColor={fill};strokeColor={stroke};" vertex="1" parent="1"><mxGeometry x="{x + w / 2 - chip(label) / 2}" y="{y + 4}" width="{chip(label)}" height="24" as="geometry"/></mxCell>')
         for i, (p, bx, by, bw, bh) in enumerate(boxes):
             cells.append(f'<mxCell id="{k}_{i}" value="{escape(p)}" style="whiteSpace=wrap;html=1;fontSize=11;{"dashed=1;" if "(planned)" in p else ""}" vertex="1" parent="1"><mxGeometry x="{bx:.0f}" y="{by:.0f}" width="{bw:.0f}" height="{bh}" as="geometry"/></mxCell>')
     for i, (a, b, label, dashed) in enumerate(spec["edges"]):
