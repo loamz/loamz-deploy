@@ -45,14 +45,15 @@ def scene():
     shapes.append(node("guard", "Guardrails on every step: validation · truncation · tracing", 420, 655, 500, 30, YELLOW, size=11))
     # what feeds the context
     shapes.append(node("ctx_t", "Context sources", 560, 18, 220, 22, GREEN, bold=True, size=11))
-    shapes += chips("src", ["History", "Memory", "RAG", "Skills", "Storage", "Data scope"], 400, 50, 540, 34, 6, color=GREEN)
-    edges.append(("src2", "ctx", "", False))
+    shapes += chips("src", ["User", "History", "Memory", "RAG", "Skills", "Storage", "Data scope"], 350, 50, 640, 34, 7, color=GREEN)
+    edges.append(("src3", "ctx", "", False))
     # triggers and edge
     shapes.append(node("trig_t", "Triggers", 30, 230, 170, 24, BLUE, bold=True, size=11))
     shapes += chips("trig", ["Chat console", "Data Home", "Chat bridge", "Schedules"], 30, 262, 170, 34, 1, color=BLUE)
     shapes.append(node("edge", "Edge\nauth · limits · stream", 230, 320, 120, 70, YELLOW, bold=True, size=11))
     edges.append(("trig1", "edge", "", False))
     edges.append(("edge", "observe", "start", False))
+    edges.append(("edge", "src0", "who · tenant · roles", True))
     # other agents: one way only, asked like a tool, answered in a conversation of its own
     shapes.append(node("sub_t", "Other agents", 40, 520, 170, 24, ORANGE, bold=True, size=11))
     shapes.append(node("sub1", "Agent B\nown role · tools", 50, 556, 150, 64, ORANGE, kind="ellipse", size=11))
