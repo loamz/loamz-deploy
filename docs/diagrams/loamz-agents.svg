@@ -1,38 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="1180" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
-<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1084" height="750" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
-<rect x="480.0" y="10" width="140" height="26" fill="#ffffff" stroke="#222222"/><text x="550.0" y="28" text-anchor="middle" font-size="13">Loamz Agents</text>
-<line x1="550" y1="150" x2="550" y2="210" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="400" y1="358" x2="340" y2="368" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="700" y1="336" x2="760" y2="336" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="550" y1="462" x2="550" y2="540" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<rect x="400" y="60" width="300" height="90" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="81" text-anchor="middle" font-size="12">You</text>
-<rect x="414" y="90" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="114" text-anchor="middle" font-size="11">Ask in a chat, or from Data's Home</text>
-<rect x="400" y="210" width="300" height="252" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="214" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="231" text-anchor="middle" font-size="12">Your agents</text>
-<rect x="414" y="240" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="264" text-anchor="middle" font-size="11">Give it a job and instructions</text>
-<rect x="414" y="294" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="318" text-anchor="middle" font-size="11">Choose what it may use</text>
-<rect x="414" y="348" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="372" text-anchor="middle" font-size="11">Agents hand work to each other</text>
-<rect x="414" y="402" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="426" text-anchor="middle" font-size="11">Start from a template</text>
-<rect x="40" y="210" width="300" height="360" fill="#fff" stroke="#222"/>
-<rect x="108.0" y="214" width="164" height="24" fill="#ffffff" stroke="#222222"/><text x="190.0" y="231" text-anchor="middle" font-size="12">What an agent can do</text>
-<rect x="54" y="240" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="264" text-anchor="middle" font-size="11">Search the web and read pages</text>
-<rect x="54" y="294" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="318" text-anchor="middle" font-size="11">Read and write your files</text>
-<rect x="54" y="348" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="372" text-anchor="middle" font-size="11">Run code to analyse</text>
-<rect x="54" y="402" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="426" text-anchor="middle" font-size="11">Answer from your company data</text>
-<rect x="54" y="456" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="480" text-anchor="middle" font-size="11">Use your apps (Notion, Linear…)</text>
-<rect x="54" y="510" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="534" text-anchor="middle" font-size="11">Follow expert skills</text>
-<rect x="760" y="210" width="300" height="252" fill="#fff" stroke="#222"/>
-<rect x="828.0" y="214" width="164" height="24" fill="#ffffff" stroke="#222222"/><text x="910.0" y="231" text-anchor="middle" font-size="12">How it works for you</text>
-<rect x="774" y="240" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="264" text-anchor="middle" font-size="11">Remembers what matters to you</text>
-<rect x="774" y="294" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="318" text-anchor="middle" font-size="11">Asks before anything risky</text>
-<rect x="774" y="348" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="372" text-anchor="middle" font-size="11">Runs on a schedule or on events</text>
-<rect x="774" y="402" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="426" text-anchor="middle" font-size="11">Keeps going if the server restarts</text>
-<rect x="400" y="540" width="300" height="198" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="544" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="561" text-anchor="middle" font-size="12">Safe by design</text>
-<rect x="414" y="570" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="594" text-anchor="middle" font-size="11">Sees only what you may see</text>
-<rect x="414" y="624" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="648" text-anchor="middle" font-size="11">Your plan sets the limits</text>
-<rect x="414" y="678" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="702" text-anchor="middle" font-size="11">Conversations are sealed when stored</text>
-<text x="30" y="796" font-size="12" font-style="italic" fill="#444">An agent is a job, instructions and the tools you allow. It acts as you, so it never sees more than you can.</text>
+<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1274" height="1110" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="575.0" y="10" width="140" height="26" fill="#ffffff" stroke="#222222"/><text x="645.0" y="28" text-anchor="middle" font-size="13">Loamz Agents</text>
+<line x1="380" y1="175" x2="470" y2="170" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="810" y1="159" x2="900" y2="159" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="956" y1="258" x2="810" y2="379" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="883" y="312" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">drives</text>
+<line x1="380" y1="520" x2="470" y2="520" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="425" y="514" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">prompt</text>
+<line x1="810" y1="520" x2="900" y2="520" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="855" y="514" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">tool calls</text>
+<line x1="470" y1="654" x2="336" y2="760" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="403" y="701" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">LLM</text>
+<line x1="640" y1="760" x2="640" y2="700" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="640" y="724" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">wraps</text>
+<line x1="810" y1="674" x2="906" y2="760" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<text x="858" y="711" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">append</text>
+<rect x="40" y="60" width="340" height="252" fill="#fff" stroke="#222"/>
+<rect x="130.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="210.0" y="81" text-anchor="middle" font-size="12">Entry points</text>
+<rect x="54" y="90" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="114" text-anchor="middle" font-size="11">Chat console · Data Home box</text>
+<rect x="54" y="144" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="168" text-anchor="middle" font-size="11">Chat bridge (agent as a chat member)</text>
+<rect x="54" y="198" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="222" text-anchor="middle" font-size="11">Schedules · triggers · pipelines</text>
+<rect x="54" y="252" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="276" text-anchor="middle" font-size="11">REST /api/v1 + SSE event stream</text>
+<rect x="470" y="60" width="340" height="198" fill="#fff" stroke="#222"/>
+<rect x="560.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="640.0" y="81" text-anchor="middle" font-size="12">Edge</text>
+<rect x="484" y="90" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="114" text-anchor="middle" font-size="11">Token verify (Keycloak, RS256)</text>
+<rect x="484" y="144" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="168" text-anchor="middle" font-size="11">Rate limit · daily allowance · plan</text>
+<rect x="484" y="198" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="222" text-anchor="middle" font-size="11">Admission: tenant, agent, abilities</text>
+<rect x="900" y="60" width="350" height="198" fill="#fff" stroke="#222"/>
+<rect x="995.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="1075.0" y="81" text-anchor="middle" font-size="12">Durable run</text>
+<rect x="914" y="90" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="114" text-anchor="middle" font-size="11">Every step appended to a run log</text>
+<rect x="914" y="144" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="168" text-anchor="middle" font-size="11">Resumes after a crash or restart</text>
+<rect x="914" y="198" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="222" text-anchor="middle" font-size="11">Cancel · reconnect · replay to SSE</text>
+<rect x="40" y="340" width="340" height="360" fill="#fff" stroke="#222"/>
+<rect x="130.0" y="344" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="210.0" y="361" text-anchor="middle" font-size="12">Context assembly</text>
+<rect x="54" y="370" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="394" text-anchor="middle" font-size="11">System prompt + agent instructions</text>
+<rect x="54" y="424" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="448" text-anchor="middle" font-size="11">Thread history, compacted by summary</text>
+<rect x="54" y="478" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="502" text-anchor="middle" font-size="11">Long-term memory (per person)</text>
+<rect x="54" y="532" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="556" text-anchor="middle" font-size="11">RAG over documents (pgvector)</text>
+<rect x="54" y="586" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="610" text-anchor="middle" font-size="11">Skills, loaded on demand (use_skill)</text>
+<rect x="54" y="640" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="664" text-anchor="middle" font-size="11">Data scope: workspace, catalogs</text>
+<rect x="470" y="340" width="340" height="360" fill="#fff" stroke="#222"/>
+<rect x="560.0" y="344" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="640.0" y="361" text-anchor="middle" font-size="12">Agent loop (ReAct)</text>
+<rect x="484" y="370" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="394" text-anchor="middle" font-size="11">1  build context</text>
+<rect x="484" y="424" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="448" text-anchor="middle" font-size="11">2  call the model</text>
+<rect x="484" y="478" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="502" text-anchor="middle" font-size="11">3  run the tool calls</text>
+<rect x="484" y="532" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="556" text-anchor="middle" font-size="11">4  append results, repeat</text>
+<rect x="484" y="586" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="610" text-anchor="middle" font-size="11">Stop: final answer · max 30 steps</text>
+<rect x="484" y="640" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="664" text-anchor="middle" font-size="11">Sub-agents: spawn · hand off · delegate</text>
+<rect x="900" y="340" width="350" height="360" fill="#fff" stroke="#222"/>
+<rect x="995.0" y="344" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="1075.0" y="361" text-anchor="middle" font-size="12">Tools</text>
+<rect x="914" y="370" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="394" text-anchor="middle" font-size="11">Built-in: web search, read page, images</text>
+<rect x="914" y="424" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="448" text-anchor="middle" font-size="11">Files and workspace (versioned)</text>
+<rect x="914" y="478" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="502" text-anchor="middle" font-size="11">Code interpreter (nsjail / k8s sandbox)</text>
+<rect x="914" y="532" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="556" text-anchor="middle" font-size="11">Data: tables · describe · SQL</text>
+<rect x="914" y="586" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="610" text-anchor="middle" font-size="11">MCP: operator servers + registry products</text>
+<rect x="914" y="640" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="664" text-anchor="middle" font-size="11">OAuth connectors (Notion, Linear…)</text>
+<rect x="40" y="760" width="340" height="198" fill="#fff" stroke="#222"/>
+<rect x="130.0" y="764" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="210.0" y="781" text-anchor="middle" font-size="12">Models</text>
+<rect x="54" y="790" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="814" text-anchor="middle" font-size="11">Providers: OpenAI · Anthropic · Gemini</text>
+<rect x="54" y="844" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="868" text-anchor="middle" font-size="11">Groq · OpenRouter · OpenAI-compatible</text>
+<rect x="54" y="898" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="922" text-anchor="middle" font-size="11">Model per agent, retry, response cache</text>
+<rect x="470" y="760" width="340" height="252" fill="#fff" stroke="#222"/>
+<rect x="547.5" y="764" width="185" height="24" fill="#ffffff" stroke="#222222"/><text x="640.0" y="781" text-anchor="middle" font-size="12">Guardrails (middleware)</text>
+<rect x="484" y="790" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="814" text-anchor="middle" font-size="11">Risky tool → pause for human approval</text>
+<rect x="484" y="844" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="868" text-anchor="middle" font-size="11">Guardrails · schema validation</text>
+<rect x="484" y="898" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="922" text-anchor="middle" font-size="11">Truncate oversized content and history</text>
+<rect x="484" y="952" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="976" text-anchor="middle" font-size="11">Audit log · OpenTelemetry · evals</text>
+<rect x="900" y="760" width="350" height="306" fill="#fff" stroke="#222"/>
+<rect x="995.0" y="764" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="1075.0" y="781" text-anchor="middle" font-size="12">State</text>
+<rect x="914" y="790" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="814" text-anchor="middle" font-size="11">Postgres: threads, run log, tasks, graph</text>
+<rect x="914" y="844" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="868" text-anchor="middle" font-size="11">Memory + vectors (pgvector)</text>
+<rect x="914" y="898" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="922" text-anchor="middle" font-size="11">File store · workspace snapshots</text>
+<rect x="914" y="952" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="976" text-anchor="middle" font-size="11">Redis event bus (optional)</text>
+<rect x="914" y="1006" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="1030" text-anchor="middle" font-size="11">Sealed at rest (sealing key)</text>
+<text x="30" y="1156" font-size="12" font-style="italic" fill="#444">Credentials never reach the model or the sandbox: Data and product tools get a per-call token exchanged for the person (RFC 8693); code reaches Data through a host-owned socket.</text>
 </svg>
