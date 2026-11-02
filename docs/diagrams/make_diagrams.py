@@ -10,52 +10,52 @@ COLOR = {"blue": ("#dae8fc", "#6c8ebf"), "yellow": ("#fff2cc", "#d6b656"), "purp
 # group: (label, color, x, y, w, cols, [parts]); height follows from the parts. Edge: (from, to, label, dashed)
 PAGES = {
     "Loamz": {
-        "w": 1180, "h": 800,
+        "w": 1100, "h": 800,
         "groups": {
-            "people": ("People", "blue", 460, 50, 260, 1, ["Browser · phone · agents' chat bridges"]),
-            "kc": ("Keycloak: one sign-in", "yellow", 270, 190, 640, 3, ["Google and work sign-in", "Organization = tenant", "One audience per product"]),
-            "chat": ("Chat", "purple", 40, 360, 300, 1, ["End-to-end encrypted messenger", "Web app · Android (planned)", "AI agents join as members"]),
-            "agents": ("Agents", "purple", 440, 360, 300, 1, ["Agent runs: the model and its tools", "Agent directory · skills · memory", "Console UI inside Chat"]),
-            "data": ("Data", "purple", 840, 360, 300, 1, ["Governed tables on Iceberg and R2", "SQL, jobs, catalog, grants, audit", "Works with no other product"]),
-            "ctl": ("Run the family", "green", 320, 590, 540, 2, ["Registry: one file per product", "Platform: plans, limits, billing", "Deploy: one machine, Ansible, backups", "Product role + Keycloak reconciler"]),
+            "users": ("Users", "blue", 470, 70, 160, 1, ["Browser · phone"]),
+            "kc": ("Keycloak sign-in", "yellow", 320, 200, 460, 2, ["Google · work sign-in", "Organization (tenant)"]),
+            "chat": ("Loamz Chat", "purple", 40, 370, 300, 1, ["End-to-end encrypted messenger", "Integrated Agents UI", "Chat agents"]),
+            "agents": ("Loamz Agents", "purple", 400, 370, 300, 1, ["Models", "Tools", "Context management"]),
+            "data": ("Loamz Data", "purple", 760, 370, 300, 1, ["Governance on tables, volumes, blobs", "SQL jobs, Editor", "Pipelines, Serving (planned)", "Compute"]),
+            "plat": ("Loamz Platform", "green", 400, 650, 300, 2, ["Plans and limits", "Billing"]),
         },
-        "edges": [("people", "kc", "sign in", False), ("kc", "chat", "", True), ("kc", "agents", "", True), ("kc", "data", "", True),
-                  ("chat", "agents", "asks", False), ("agents", "data", "as person", False), ("ctl", "agents", "", True), ("ctl", "data", "", True)],
+        "edges": [("users", "kc", "", False), ("kc", "chat", "", False), ("kc", "agents", "", False), ("kc", "data", "", False),
+                  ("chat", "agents", "", False), ("agents", "data", "", False), ("plat", "agents", "", False), ("plat", "data", "", False)],
+        "note": "Data never calls Agents or Chat. Platform sets plans for Agents and Data; Chat has no per-tenant plans yet.",
     },
     "Loamz Chat": {
-        "w": 1180, "h": 700,
+        "w": 1100, "h": 860,
         "groups": {
-            "clients": ("Clients", "blue", 30, 40, 320, 1, ["Web app (React)", "Android app (planned)", "Encrypted core (OpenMLS, in the browser)", "Device vault (keys stay on the device)"]),
-            "access": ("Accounts and access", "yellow", 30, 400, 320, 1, ["Sign-in (Keycloak: Google, work)", "Access gate (approval, founders)", "Consent and contacts", "Blocks and reports", "Export and erase my data"]),
-            "devices": ("Devices and keys", "orange", 400, 40, 360, 1, ["Device registry", "Authority: certifies each device", "Key welcomes (joining a group)", "Roster of a conversation"]),
-            "server": ("chat-server (the relay)", "purple", 400, 330, 360, 1, ["Conversations (accept, leave)", "Live stream: delivery to devices", "Files: encrypted blobs", "Push notifications", "Limits and storage quota"]),
-            "agents": ("AI agents", "blue", 810, 40, 340, 1, ["Agent bridge: one per agent", "A visible, removable member", "Asks the Agents server"]),
-            "store": ("Storage", "green", 810, 330, 340, 1, ["Postgres (events, rosters, accounts)", "Encrypted blobs (photos, voice)", "Event outbox (reliable delivery)", "Backups: encrypted, B2 + Oracle archive"]),
+            "users": ("Users", "blue", 470, 70, 160, 1, ["Browser · phone"]),
+            "kc": ("Keycloak sign-in", "yellow", 320, 200, 460, 2, ["Google · work sign-in", "Organization (tenant)"]),
+            "clients": ("Clients", "blue", 40, 370, 300, 1, ["Web app", "Android app (planned)", "Encrypted core: keys stay on the device"]),
+            "server": ("Chat server", "purple", 400, 370, 300, 1, ["Relays ciphertext, never reads it", "Encrypted files", "Push notifications"]),
+            "store": ("Storage", "green", 760, 370, 300, 1, ["Postgres", "Encrypted blobs", "Backups"]),
+            "agents": ("Chat agents", "orange", 400, 610, 300, 1, ["Agent bridge: one per agent", "Asks Loamz Agents"]),
         },
-        "edges": [("clients", "server", "ciphertext only", False), ("clients", "access", "sign in", False), ("devices", "server", "who may join", False),
-                  ("server", "store", "", False), ("server", "agents", "the agent's chats", False), ("access", "server", "token", True), ("clients", "devices", "register", True)],
-        "note": "Only devices can read messages: the server carries them but cannot open them. Back up the Authority key and the encryption key of the backups.",
+        "edges": [("users", "kc", "", False), ("kc", "clients", "sign in", False), ("kc", "server", "token", True), ("clients", "server", "ciphertext", False), ("server", "store", "", False), ("server", "agents", "", False)],
+        "note": "Only devices can read messages. Back up the device authority key and the backup encryption key.",
     },
     "Loamz Agents": {
-        "w": 1240, "h": 980,
+        "w": 1100, "h": 860,
         "groups": {
-            "callers": ("Callers", "blue", 30, 40, 280, 1, ["Chat console", "Data's Home box", "Chat bridge (agents in chats)", "Solutions (over MCP)"]),
-            "front": ("Front door", "yellow", 360, 40, 340, 1, ["Token verifier", "Rate limit and daily allowance", "Entitlements (tenant plan)", "Admin · health · GDPR erase"]),
-            "mine": ("The person's things", "blue", 750, 40, 460, 2, ["Agent directory", "Conversations (threads, runs)", "Skills and marketplace", "Connections (OAuth, MCP)", "Memory and preferences", "Agent chats · feed · push"]),
-            "engine": ("Run engine", "purple", 360, 330, 340, 1, ["Agent loop (durable, resumable)", "Approvals: ask before risky acts", "Context and safety", "Model providers", "Automation: schedules, triggers"]),
-            "tools": ("Tools", "orange", 30, 330, 280, 1, ["Web and pages", "Files and workspace", "Code in a sandbox", "Data tools (tables, SQL)", "Product tools (registry, MCP)"]),
-            "know": ("Knowledge", "green", 750, 330, 460, 2, ["Documents and retrieval", "Enrichment", "Workspace versions", "Artifacts"]),
-            "store": ("Storage", "green", 360, 690, 340, 1, ["Postgres (threads, runs, graph)", "File store", "Sealing key (seals content)", "Redis (optional)"]),
-            "out": ("Outside", "grey", 30, 690, 280, 1, ["Model vendors (OpenAI, Anthropic…)", "Loamz Data (as the person)", "MCP products"]),
+            "callers": ("Callers", "blue", 40, 40, 300, 1, ["Chat console", "Data's Home box", "Chat agents"]),
+            "front": ("API", "yellow", 400, 40, 300, 1, ["Token check", "Limits and plan", "Approvals: ask before risky acts"]),
+            "engine": ("Run engine", "purple", 400, 290, 300, 1, ["Models", "Context management", "Memory and skills"]),
+            "tools": ("Tools", "orange", 40, 290, 300, 1, ["Web and files", "Code in a sandbox", "Data tools", "Products over MCP"]),
+            "store": ("Storage", "green", 760, 290, 300, 1, ["Postgres: threads, runs", "Knowledge: documents", "Sealing key"]),
+            "data": ("Loamz Data", "grey", 40, 600, 300, 1, ["Sees only what that person may see"]),
+            "models": ("Model vendors", "grey", 400, 600, 300, 1, ["OpenAI · Anthropic · Gemini"]),
         },
-        "edges": [("callers", "front", "", False), ("front", "engine", "start a run", False), ("front", "mine", "", False), ("engine", "tools", "calls", False),
-                  ("tools", "out", "token exchange", False), ("engine", "out", "", True), ("engine", "store", "saves", False), ("mine", "store", "", True),
-                  ("tools", "know", "", True), ("know", "store", "", True)],
+        "edges": [("callers", "front", "", False), ("front", "engine", "", False), ("engine", "tools", "", False), ("engine", "store", "", False),
+                  ("tools", "data", "as the person", False), ("engine", "models", "", False)],
         "note": "Agents holds no credential for Data: for each call it trades the person's token for one meant only for Data.",
     },
 }
 
-HEAD, ROW, GAP = 36, 34, 10
+# plain look: white boxes and black lines, like the owner's own diagram
+COLOR = {k: ("#ffffff", "#222222") for k in COLOR}
+HEAD, ROW, GAP = 30, 40, 14
 
 def layout(g):
     label, color, x, y, w, cols, parts = g
@@ -99,7 +99,7 @@ def svg(spec, name):
         out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff" stroke="#222"/>')
         out.append(f'<rect x="{x + w / 2 - 80}" y="{y + 4}" width="160" height="24" fill="{fill}" stroke="{stroke}"/><text x="{x + w / 2}" y="{y + 21}" text-anchor="middle" font-size="12">{escape(label)}</text>')
         for p, bx, by, bw, bh in boxes:
-            out.append(f'<rect x="{bx:.0f}" y="{by:.0f}" width="{bw:.0f}" height="{bh}" fill="#fff" stroke="#222"/><text x="{bx + bw / 2:.0f}" y="{by + bh / 2 + 4:.0f}" text-anchor="middle" font-size="11">{escape(p)}</text>')
+            out.append(f'<rect x="{bx:.0f}" y="{by:.0f}" width="{bw:.0f}" height="{bh}" fill="#fff" stroke="#222" {"stroke-dasharray=\"5 3\"" if "(planned)" in p else ""}/><text x="{bx + bw / 2:.0f}" y="{by + bh / 2 + 4:.0f}" text-anchor="middle" font-size="11">{escape(p)}</text>')
     if spec.get("note"):
         out.append(f'<text x="30" y="{spec["h"] - 24}" font-size="12" font-style="italic" fill="#444">{escape(spec["note"])}</text>')
     out.append("</svg>")
@@ -117,7 +117,7 @@ def drawio(spec, n, name):
         cells.append(f'<mxCell id="{k}" value="" style="fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
         cells.append(f'<mxCell id="{k}_l" value="{escape(label)}" style="whiteSpace=wrap;html=1;fontSize=12;fillColor={fill};strokeColor={stroke};" vertex="1" parent="1"><mxGeometry x="{x + w / 2 - 80}" y="{y + 4}" width="160" height="24" as="geometry"/></mxCell>')
         for i, (p, bx, by, bw, bh) in enumerate(boxes):
-            cells.append(f'<mxCell id="{k}_{i}" value="{escape(p)}" style="whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="{bx:.0f}" y="{by:.0f}" width="{bw:.0f}" height="{bh}" as="geometry"/></mxCell>')
+            cells.append(f'<mxCell id="{k}_{i}" value="{escape(p)}" style="whiteSpace=wrap;html=1;fontSize=11;{"dashed=1;" if "(planned)" in p else ""}" vertex="1" parent="1"><mxGeometry x="{bx:.0f}" y="{by:.0f}" width="{bw:.0f}" height="{bh}" as="geometry"/></mxCell>')
     for i, (a, b, label, dashed) in enumerate(spec["edges"]):
         style = "endArrow=classic;html=1;fontSize=11;" + ("dashed=1;strokeColor=#888888;" if dashed else "strokeWidth=2;")
         cells.append(f'<mxCell id="e{i}" value="{escape(label)}" style="{style}" edge="1" parent="1" source="{a}" target="{b}"><mxGeometry relative="1" as="geometry"/></mxCell>')

@@ -1,45 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="800" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
-<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1164" height="730" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
-<rect x="520.0" y="10" width="140" height="26" fill="#dae8fc" stroke="#6c8ebf"/><text x="590.0" y="28" text-anchor="middle" font-size="13">Loamz</text>
-<line x1="590" y1="136" x2="590" y2="190" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="590" y="157" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">sign in</text>
-<line x1="510" y1="276" x2="340" y2="367" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<line x1="590" y1="276" x2="590" y2="360" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<line x1="670" y1="276" x2="840" y2="367" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<line x1="340" y1="447" x2="440" y2="447" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="390" y="441" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">asks</text>
-<line x1="740" y1="447" x2="840" y2="447" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="790" y="441" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">as person</text>
-<line x1="590" y1="590" x2="590" y2="534" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<line x1="715" y1="590" x2="840" y2="525" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<rect x="460" y="50" width="260" height="86" fill="#fff" stroke="#222"/>
-<rect x="510.0" y="54" width="160" height="24" fill="#dae8fc" stroke="#6c8ebf"/><text x="590.0" y="71" text-anchor="middle" font-size="12">People</text>
-<rect x="470" y="86" width="240" height="34" fill="#fff" stroke="#222"/><text x="590" y="107" text-anchor="middle" font-size="11">Browser · phone · agents' chat bridges</text>
-<rect x="270" y="190" width="640" height="86" fill="#fff" stroke="#222"/>
-<rect x="510.0" y="194" width="160" height="24" fill="#fff2cc" stroke="#d6b656"/><text x="590.0" y="211" text-anchor="middle" font-size="12">Keycloak: one sign-in</text>
-<rect x="280" y="226" width="200" height="34" fill="#fff" stroke="#222"/><text x="380" y="247" text-anchor="middle" font-size="11">Google and work sign-in</text>
-<rect x="490" y="226" width="200" height="34" fill="#fff" stroke="#222"/><text x="590" y="247" text-anchor="middle" font-size="11">Organization = tenant</text>
-<rect x="700" y="226" width="200" height="34" fill="#fff" stroke="#222"/><text x="800" y="247" text-anchor="middle" font-size="11">One audience per product</text>
-<rect x="40" y="360" width="300" height="174" fill="#fff" stroke="#222"/>
-<rect x="110.0" y="364" width="160" height="24" fill="#e1d5e7" stroke="#9673a6"/><text x="190.0" y="381" text-anchor="middle" font-size="12">Chat</text>
-<rect x="50" y="396" width="280" height="34" fill="#fff" stroke="#222"/><text x="190" y="417" text-anchor="middle" font-size="11">End-to-end encrypted messenger</text>
-<rect x="50" y="440" width="280" height="34" fill="#fff" stroke="#222"/><text x="190" y="461" text-anchor="middle" font-size="11">Web app · Android (planned)</text>
-<rect x="50" y="484" width="280" height="34" fill="#fff" stroke="#222"/><text x="190" y="505" text-anchor="middle" font-size="11">AI agents join as members</text>
-<rect x="440" y="360" width="300" height="174" fill="#fff" stroke="#222"/>
-<rect x="510.0" y="364" width="160" height="24" fill="#e1d5e7" stroke="#9673a6"/><text x="590.0" y="381" text-anchor="middle" font-size="12">Agents</text>
-<rect x="450" y="396" width="280" height="34" fill="#fff" stroke="#222"/><text x="590" y="417" text-anchor="middle" font-size="11">Agent runs: the model and its tools</text>
-<rect x="450" y="440" width="280" height="34" fill="#fff" stroke="#222"/><text x="590" y="461" text-anchor="middle" font-size="11">Agent directory · skills · memory</text>
-<rect x="450" y="484" width="280" height="34" fill="#fff" stroke="#222"/><text x="590" y="505" text-anchor="middle" font-size="11">Console UI inside Chat</text>
-<rect x="840" y="360" width="300" height="174" fill="#fff" stroke="#222"/>
-<rect x="910.0" y="364" width="160" height="24" fill="#e1d5e7" stroke="#9673a6"/><text x="990.0" y="381" text-anchor="middle" font-size="12">Data</text>
-<rect x="850" y="396" width="280" height="34" fill="#fff" stroke="#222"/><text x="990" y="417" text-anchor="middle" font-size="11">Governed tables on Iceberg and R2</text>
-<rect x="850" y="440" width="280" height="34" fill="#fff" stroke="#222"/><text x="990" y="461" text-anchor="middle" font-size="11">SQL, jobs, catalog, grants, audit</text>
-<rect x="850" y="484" width="280" height="34" fill="#fff" stroke="#222"/><text x="990" y="505" text-anchor="middle" font-size="11">Works with no other product</text>
-<rect x="320" y="590" width="540" height="130" fill="#fff" stroke="#222"/>
-<rect x="510.0" y="594" width="160" height="24" fill="#d5e8d4" stroke="#82b366"/><text x="590.0" y="611" text-anchor="middle" font-size="12">Run the family</text>
-<rect x="330" y="626" width="255" height="34" fill="#fff" stroke="#222"/><text x="458" y="647" text-anchor="middle" font-size="11">Registry: one file per product</text>
-<rect x="595" y="626" width="255" height="34" fill="#fff" stroke="#222"/><text x="722" y="647" text-anchor="middle" font-size="11">Platform: plans, limits, billing</text>
-<rect x="330" y="670" width="255" height="34" fill="#fff" stroke="#222"/><text x="458" y="691" text-anchor="middle" font-size="11">Deploy: one machine, Ansible, backups</text>
-<rect x="595" y="670" width="255" height="34" fill="#fff" stroke="#222"/><text x="722" y="691" text-anchor="middle" font-size="11">Product role + Keycloak reconciler</text>
+<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1084" height="730" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="480.0" y="10" width="140" height="26" fill="#ffffff" stroke="#222222"/><text x="550.0" y="28" text-anchor="middle" font-size="13">Loamz</text>
+<line x1="550" y1="160" x2="550" y2="200" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="478" y1="290" x2="340" y2="376" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="550" y1="290" x2="550" y2="370" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="615" y1="290" x2="760" y2="391" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="340" y1="469" x2="400" y2="469" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="700" y1="480" x2="760" y2="485" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="550" y1="650" x2="550" y2="568" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="631" y1="650" x2="760" y2="579" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<rect x="470" y="70" width="160" height="90" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="74" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="91" text-anchor="middle" font-size="12">Users</text>
+<rect x="484" y="100" width="132" height="40" fill="#fff" stroke="#222" /><text x="550" y="124" text-anchor="middle" font-size="11">Browser · phone</text>
+<rect x="320" y="200" width="460" height="90" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="204" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="221" text-anchor="middle" font-size="12">Keycloak sign-in</text>
+<rect x="334" y="230" width="209" height="40" fill="#fff" stroke="#222" /><text x="438" y="254" text-anchor="middle" font-size="11">Google · work sign-in</text>
+<rect x="557" y="230" width="209" height="40" fill="#fff" stroke="#222" /><text x="662" y="254" text-anchor="middle" font-size="11">Organization (tenant)</text>
+<rect x="40" y="370" width="300" height="198" fill="#fff" stroke="#222"/>
+<rect x="110.0" y="374" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="190.0" y="391" text-anchor="middle" font-size="12">Loamz Chat</text>
+<rect x="54" y="400" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="424" text-anchor="middle" font-size="11">End-to-end encrypted messenger</text>
+<rect x="54" y="454" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="478" text-anchor="middle" font-size="11">Integrated Agents UI</text>
+<rect x="54" y="508" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="532" text-anchor="middle" font-size="11">Chat agents</text>
+<rect x="400" y="370" width="300" height="198" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="374" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="391" text-anchor="middle" font-size="12">Loamz Agents</text>
+<rect x="414" y="400" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="424" text-anchor="middle" font-size="11">Models</text>
+<rect x="414" y="454" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="478" text-anchor="middle" font-size="11">Tools</text>
+<rect x="414" y="508" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="532" text-anchor="middle" font-size="11">Context management</text>
+<rect x="760" y="370" width="300" height="252" fill="#fff" stroke="#222"/>
+<rect x="830.0" y="374" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="910.0" y="391" text-anchor="middle" font-size="12">Loamz Data</text>
+<rect x="774" y="400" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="424" text-anchor="middle" font-size="11">Governance on tables, volumes, blobs</text>
+<rect x="774" y="454" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="478" text-anchor="middle" font-size="11">SQL jobs, Editor</text>
+<rect x="774" y="508" width="272" height="40" fill="#fff" stroke="#222" stroke-dasharray="5 3"/><text x="910" y="532" text-anchor="middle" font-size="11">Pipelines, Serving (planned)</text>
+<rect x="774" y="562" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="586" text-anchor="middle" font-size="11">Compute</text>
+<rect x="400" y="650" width="300" height="90" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="654" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="671" text-anchor="middle" font-size="12">Loamz Platform</text>
+<rect x="414" y="680" width="129" height="40" fill="#fff" stroke="#222" /><text x="478" y="704" text-anchor="middle" font-size="11">Plans and limits</text>
+<rect x="557" y="680" width="129" height="40" fill="#fff" stroke="#222" /><text x="622" y="704" text-anchor="middle" font-size="11">Billing</text>
+<text x="30" y="776" font-size="12" font-style="italic" fill="#444">Data never calls Agents or Chat. Platform sets plans for Agents and Data; Chat has no per-tenant plans yet.</text>
 </svg>
