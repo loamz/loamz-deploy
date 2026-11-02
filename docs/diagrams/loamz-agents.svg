@@ -1,64 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1060" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
-<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1084" height="990" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1084" height="750" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
 <rect x="480.0" y="10" width="140" height="26" fill="#ffffff" stroke="#222222"/><text x="550.0" y="28" text-anchor="middle" font-size="13">Loamz Agents</text>
-<line x1="340" y1="149" x2="400" y2="149" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="700" y1="160" x2="760" y2="165" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="764" y1="302" x2="696" y2="360" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="400" y1="508" x2="340" y2="518" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="370" y="507" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">uses</text>
-<line x1="760" y1="486" x2="700" y2="486" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="730" y="480" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">starts runs</text>
-<line x1="550" y1="612" x2="550" y2="680" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="550" y="640" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">saves</text>
-<line x1="190" y1="720" x2="190" y2="760" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="190" y="734" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">token exchange</text>
-<line x1="428" y1="612" x2="286" y2="760" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<rect x="40" y="50" width="300" height="198" fill="#fff" stroke="#222"/>
-<rect x="110.0" y="54" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="190.0" y="71" text-anchor="middle" font-size="12">Callers</text>
-<rect x="54" y="80" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="104" text-anchor="middle" font-size="11">Chat console</text>
-<rect x="54" y="134" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="158" text-anchor="middle" font-size="11">Data's Home box</text>
-<rect x="54" y="188" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="212" text-anchor="middle" font-size="11">Chat agents</text>
-<rect x="400" y="50" width="300" height="198" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="54" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="71" text-anchor="middle" font-size="12">Front door</text>
-<rect x="414" y="80" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="104" text-anchor="middle" font-size="11">Token check: who is asking</text>
-<rect x="414" y="134" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="158" text-anchor="middle" font-size="11">Limits and plan</text>
-<rect x="414" y="188" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="212" text-anchor="middle" font-size="11">Safety checks</text>
-<rect x="760" y="50" width="300" height="252" fill="#fff" stroke="#222"/>
-<rect x="803.5" y="54" width="213" height="24" fill="#ffffff" stroke="#222222"/><text x="910.0" y="71" text-anchor="middle" font-size="12">Agents: what a person makes</text>
-<rect x="774" y="80" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="104" text-anchor="middle" font-size="11">Profile: role, instructions, model</text>
-<rect x="774" y="134" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="158" text-anchor="middle" font-size="11">Abilities it was given</text>
-<rect x="774" y="188" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="212" text-anchor="middle" font-size="11">Teams: agents that delegate</text>
-<rect x="774" y="242" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="266" text-anchor="middle" font-size="11">Templates and marketplace</text>
-<rect x="40" y="360" width="300" height="360" fill="#fff" stroke="#222"/>
-<rect x="66.0" y="364" width="248" height="24" fill="#ffffff" stroke="#222222"/><text x="190.0" y="381" text-anchor="middle" font-size="12">Abilities: what an agent can use</text>
-<rect x="54" y="390" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="414" text-anchor="middle" font-size="11">Web, files, code in a sandbox</text>
-<rect x="54" y="444" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="468" text-anchor="middle" font-size="11">Data: SQL as the person</text>
-<rect x="54" y="498" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="522" text-anchor="middle" font-size="11">Connectors and products (MCP)</text>
-<rect x="54" y="552" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="576" text-anchor="middle" font-size="11">Skills: expert instructions</text>
-<rect x="54" y="606" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="630" text-anchor="middle" font-size="11">Knowledge: documents</text>
-<rect x="54" y="660" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="684" text-anchor="middle" font-size="11">Memory of the person</text>
-<rect x="400" y="360" width="300" height="252" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="364" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="381" text-anchor="middle" font-size="12">Run engine</text>
-<rect x="414" y="390" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="414" text-anchor="middle" font-size="11">A conversation is a durable run</text>
-<rect x="414" y="444" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="468" text-anchor="middle" font-size="11">The model thinks, uses a tool, reads the result</text>
-<rect x="414" y="498" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="522" text-anchor="middle" font-size="11">Pauses for the person's yes</text>
-<rect x="414" y="552" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="576" text-anchor="middle" font-size="11">Resumes after a restart</text>
-<rect x="760" y="360" width="300" height="252" fill="#fff" stroke="#222"/>
-<rect x="830.0" y="364" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="910.0" y="381" text-anchor="middle" font-size="12">Works without you</text>
-<rect x="774" y="390" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="414" text-anchor="middle" font-size="11">Schedules</text>
-<rect x="774" y="444" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="468" text-anchor="middle" font-size="11">Triggers</text>
-<rect x="774" y="498" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="522" text-anchor="middle" font-size="11">Pipelines</text>
-<rect x="774" y="552" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="576" text-anchor="middle" font-size="11">Agent chats and feed</text>
-<rect x="400" y="680" width="300" height="198" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="684" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="701" text-anchor="middle" font-size="12">Storage</text>
-<rect x="414" y="710" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="734" text-anchor="middle" font-size="11">Postgres: threads, runs, memory</text>
-<rect x="414" y="764" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="788" text-anchor="middle" font-size="11">Workspace files and versions</text>
-<rect x="414" y="818" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="842" text-anchor="middle" font-size="11">Sealing key</text>
-<rect x="40" y="760" width="300" height="198" fill="#fff" stroke="#222"/>
-<rect x="110.0" y="764" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="190.0" y="781" text-anchor="middle" font-size="12">Outside</text>
-<rect x="54" y="790" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="814" text-anchor="middle" font-size="11">Loamz Data (as the person)</text>
-<rect x="54" y="844" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="868" text-anchor="middle" font-size="11">MCP products</text>
-<rect x="54" y="898" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="922" text-anchor="middle" font-size="11">Model vendors</text>
-<text x="30" y="1036" font-size="12" font-style="italic" fill="#444">An agent is a role plus instructions plus abilities. Agents holds no credential for Data: for each call it trades the person's token for one meant only for Data.</text>
+<line x1="550" y1="150" x2="550" y2="210" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="400" y1="358" x2="340" y2="368" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="700" y1="336" x2="760" y2="336" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="550" y1="462" x2="550" y2="540" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<rect x="400" y="60" width="300" height="90" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="81" text-anchor="middle" font-size="12">You</text>
+<rect x="414" y="90" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="114" text-anchor="middle" font-size="11">Ask in a chat, or from Data's Home</text>
+<rect x="400" y="210" width="300" height="252" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="214" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="231" text-anchor="middle" font-size="12">Your agents</text>
+<rect x="414" y="240" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="264" text-anchor="middle" font-size="11">Give it a job and instructions</text>
+<rect x="414" y="294" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="318" text-anchor="middle" font-size="11">Choose what it may use</text>
+<rect x="414" y="348" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="372" text-anchor="middle" font-size="11">Agents hand work to each other</text>
+<rect x="414" y="402" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="426" text-anchor="middle" font-size="11">Start from a template</text>
+<rect x="40" y="210" width="300" height="360" fill="#fff" stroke="#222"/>
+<rect x="108.0" y="214" width="164" height="24" fill="#ffffff" stroke="#222222"/><text x="190.0" y="231" text-anchor="middle" font-size="12">What an agent can do</text>
+<rect x="54" y="240" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="264" text-anchor="middle" font-size="11">Search the web and read pages</text>
+<rect x="54" y="294" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="318" text-anchor="middle" font-size="11">Read and write your files</text>
+<rect x="54" y="348" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="372" text-anchor="middle" font-size="11">Run code to analyse</text>
+<rect x="54" y="402" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="426" text-anchor="middle" font-size="11">Answer from your company data</text>
+<rect x="54" y="456" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="480" text-anchor="middle" font-size="11">Use your apps (Notion, Linear…)</text>
+<rect x="54" y="510" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="534" text-anchor="middle" font-size="11">Follow expert skills</text>
+<rect x="760" y="210" width="300" height="252" fill="#fff" stroke="#222"/>
+<rect x="828.0" y="214" width="164" height="24" fill="#ffffff" stroke="#222222"/><text x="910.0" y="231" text-anchor="middle" font-size="12">How it works for you</text>
+<rect x="774" y="240" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="264" text-anchor="middle" font-size="11">Remembers what matters to you</text>
+<rect x="774" y="294" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="318" text-anchor="middle" font-size="11">Asks before anything risky</text>
+<rect x="774" y="348" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="372" text-anchor="middle" font-size="11">Runs on a schedule or on events</text>
+<rect x="774" y="402" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="426" text-anchor="middle" font-size="11">Keeps going if the server restarts</text>
+<rect x="400" y="540" width="300" height="198" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="544" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="561" text-anchor="middle" font-size="12">Safe by design</text>
+<rect x="414" y="570" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="594" text-anchor="middle" font-size="11">Sees only what you may see</text>
+<rect x="414" y="624" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="648" text-anchor="middle" font-size="11">Your plan sets the limits</text>
+<rect x="414" y="678" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="702" text-anchor="middle" font-size="11">Conversations are sealed when stored</text>
+<text x="30" y="796" font-size="12" font-style="italic" fill="#444">An agent is a job, instructions and the tools you allow. It acts as you, so it never sees more than you can.</text>
 </svg>

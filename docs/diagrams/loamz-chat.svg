@@ -1,41 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="860" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
-<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1084" height="790" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1084" height="690" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
 <rect x="480.0" y="10" width="140" height="26" fill="#ffffff" stroke="#222222"/><text x="550.0" y="28" text-anchor="middle" font-size="13">Loamz Chat</text>
-<line x1="550" y1="160" x2="550" y2="200" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="478" y1="290" x2="340" y2="376" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="409" y="327" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">sign in</text>
-<line x1="550" y1="290" x2="550" y2="370" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<text x="550" y="324" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">token</text>
-<line x1="340" y1="469" x2="400" y2="469" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="370" y="463" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">ciphertext</text>
-<line x1="700" y1="469" x2="760" y2="469" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="550" y1="568" x2="550" y2="610" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<rect x="470" y="70" width="160" height="90" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="74" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="91" text-anchor="middle" font-size="12">Users</text>
-<rect x="484" y="100" width="132" height="40" fill="#fff" stroke="#222" /><text x="550" y="124" text-anchor="middle" font-size="11">Browser · phone</text>
-<rect x="320" y="200" width="460" height="90" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="204" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="221" text-anchor="middle" font-size="12">Keycloak sign-in</text>
-<rect x="334" y="230" width="209" height="40" fill="#fff" stroke="#222" /><text x="438" y="254" text-anchor="middle" font-size="11">Google · work sign-in</text>
-<rect x="557" y="230" width="209" height="40" fill="#fff" stroke="#222" /><text x="662" y="254" text-anchor="middle" font-size="11">Organization (tenant)</text>
-<rect x="40" y="370" width="300" height="198" fill="#fff" stroke="#222"/>
-<rect x="110.0" y="374" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="190.0" y="391" text-anchor="middle" font-size="12">Clients</text>
-<rect x="54" y="400" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="424" text-anchor="middle" font-size="11">Web app</text>
-<rect x="54" y="454" width="272" height="40" fill="#fff" stroke="#222" stroke-dasharray="5 3"/><text x="190" y="478" text-anchor="middle" font-size="11">Android app (planned)</text>
-<rect x="54" y="508" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="532" text-anchor="middle" font-size="11">Encrypted core: keys stay on the device</text>
-<rect x="400" y="370" width="300" height="198" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="374" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="391" text-anchor="middle" font-size="12">Chat server</text>
-<rect x="414" y="400" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="424" text-anchor="middle" font-size="11">Relays ciphertext, never reads it</text>
-<rect x="414" y="454" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="478" text-anchor="middle" font-size="11">Encrypted files</text>
-<rect x="414" y="508" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="532" text-anchor="middle" font-size="11">Push notifications</text>
-<rect x="760" y="370" width="300" height="198" fill="#fff" stroke="#222"/>
-<rect x="830.0" y="374" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="910.0" y="391" text-anchor="middle" font-size="12">Storage</text>
-<rect x="774" y="400" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="424" text-anchor="middle" font-size="11">Postgres</text>
-<rect x="774" y="454" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="478" text-anchor="middle" font-size="11">Encrypted blobs</text>
-<rect x="774" y="508" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="532" text-anchor="middle" font-size="11">Backups</text>
-<rect x="400" y="610" width="300" height="144" fill="#fff" stroke="#222"/>
-<rect x="470.0" y="614" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="631" text-anchor="middle" font-size="12">Chat agents</text>
-<rect x="414" y="640" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="664" text-anchor="middle" font-size="11">Agent bridge: one per agent</text>
-<rect x="414" y="694" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="718" text-anchor="middle" font-size="11">Asks Loamz Agents</text>
-<text x="30" y="836" font-size="12" font-style="italic" fill="#444">Only devices can read messages. Back up the device authority key and the backup encryption key.</text>
+<line x1="474" y1="150" x2="340" y2="230" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="550" y1="150" x2="550" y2="220" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="626" y1="150" x2="760" y2="230" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="550" y1="418" x2="550" y2="500" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<rect x="400" y="60" width="300" height="90" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="81" text-anchor="middle" font-size="12">You</text>
+<rect x="414" y="90" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="114" text-anchor="middle" font-size="11">Sign in with Google or your work email</text>
+<rect x="40" y="220" width="300" height="198" fill="#fff" stroke="#222"/>
+<rect x="110.0" y="224" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="190.0" y="241" text-anchor="middle" font-size="12">Talk</text>
+<rect x="54" y="250" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="274" text-anchor="middle" font-size="11">Chats with one person or a group</text>
+<rect x="54" y="304" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="328" text-anchor="middle" font-size="11">Photos, voice notes, files</text>
+<rect x="54" y="358" width="272" height="40" fill="#fff" stroke="#222" /><text x="190" y="382" text-anchor="middle" font-size="11">Your AI agents join like people</text>
+<rect x="400" y="220" width="300" height="198" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="224" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="241" text-anchor="middle" font-size="12">Private by design</text>
+<rect x="414" y="250" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="274" text-anchor="middle" font-size="11">Only your devices can read messages</text>
+<rect x="414" y="304" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="328" text-anchor="middle" font-size="11">Loamz carries them but cannot open them</text>
+<rect x="414" y="358" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="382" text-anchor="middle" font-size="11">Your keys stay on your phone</text>
+<rect x="760" y="220" width="300" height="198" fill="#fff" stroke="#222"/>
+<rect x="830.0" y="224" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="910.0" y="241" text-anchor="middle" font-size="12">In your control</text>
+<rect x="774" y="250" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="274" text-anchor="middle" font-size="11">Block and report</text>
+<rect x="774" y="304" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="328" text-anchor="middle" font-size="11">Export or delete your data</text>
+<rect x="774" y="358" width="272" height="40" fill="#fff" stroke="#222" /><text x="910" y="382" text-anchor="middle" font-size="11">Backups only you can open</text>
+<rect x="400" y="500" width="300" height="144" fill="#fff" stroke="#222"/>
+<rect x="470.0" y="504" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="550.0" y="521" text-anchor="middle" font-size="12">Where</text>
+<rect x="414" y="530" width="272" height="40" fill="#fff" stroke="#222" /><text x="550" y="554" text-anchor="middle" font-size="11">Web app today</text>
+<rect x="414" y="584" width="272" height="40" fill="#fff" stroke="#222" stroke-dasharray="5 3"/><text x="550" y="608" text-anchor="middle" font-size="11">Android app (planned)</text>
+<text x="30" y="736" font-size="12" font-style="italic" fill="#444">A messenger where even Loamz cannot read your messages, and your AI agents are members of your chats.</text>
 </svg>
