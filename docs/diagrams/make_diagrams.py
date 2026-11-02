@@ -130,7 +130,10 @@ def drawio(spec, n, name):
     return f'<diagram id="p{n}" name="{escape(name)}"><mxGraphModel grid="0" pageWidth="{spec["w"]}" pageHeight="{spec["h"]}"><root>{"".join(cells)}</root></mxGraphModel></diagram>'
 
 if __name__ == "__main__":
-    open("loamz.drawio", "w").write('<mxfile host="app.diagrams.net">' + "".join(drawio(s, i, k) for i, (k, s) in enumerate(PAGES.items())) + "</mxfile>\n")
+    import agents_scene
+    NOTE = "Tools act with a per-call token exchanged for the person; no credential reaches the model or the sandbox."
+    pages = [drawio(s, i, k) if k != "Loamz Agents" else agents_scene.drawio(NOTE, i) for i, (k, s) in enumerate(PAGES.items())]
+    open("loamz.drawio", "w").write('<mxfile host="app.diagrams.net">' + "".join(pages) + "</mxfile>\n")
     for k, s in PAGES.items():
-        open(f"{k.lower().replace(' ', '-')}.svg", "w").write(svg(s, k))
+        open(f"{k.lower().replace(' ', '-')}.svg", "w").write(svg(s, k) if k != "Loamz Agents" else agents_scene.svg(NOTE))
     print("wrote loamz.drawio and", len(PAGES), "svg files")
