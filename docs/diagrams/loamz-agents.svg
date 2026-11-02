@@ -1,78 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="1180" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="780" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
-<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1274" height="1110" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect width="100%" height="100%" fill="#fff"/><rect x="8" y="22" width="1274" height="710" rx="24" fill="none" stroke="#222" stroke-width="1.5"/>
 <rect x="575.0" y="10" width="140" height="26" fill="#ffffff" stroke="#222222"/><text x="645.0" y="28" text-anchor="middle" font-size="13">Loamz Agents</text>
-<line x1="380" y1="175" x2="470" y2="170" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="810" y1="159" x2="900" y2="159" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<line x1="956" y1="258" x2="810" y2="379" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="883" y="312" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">drives</text>
-<line x1="380" y1="520" x2="470" y2="520" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="425" y="514" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">prompt</text>
-<line x1="810" y1="520" x2="900" y2="520" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="855" y="514" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">tool calls</text>
-<line x1="470" y1="654" x2="336" y2="760" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="403" y="701" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">LLM</text>
-<line x1="640" y1="760" x2="640" y2="700" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<text x="640" y="724" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">wraps</text>
-<line x1="810" y1="674" x2="906" y2="760" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
-<text x="858" y="711" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">append</text>
-<rect x="40" y="60" width="340" height="252" fill="#fff" stroke="#222"/>
+<line x1="380" y1="132" x2="470" y2="132" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="810" y1="132" x2="900" y2="132" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="943" y1="204" x2="810" y2="276" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="380" y1="369" x2="470" y2="369" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="810" y1="369" x2="900" y2="369" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="470" y1="457" x2="349" y2="520" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<line x1="640" y1="520" x2="640" y2="468" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<line x1="810" y1="456" x2="935" y2="520" stroke="#333" stroke-width="2.5"  marker-end="url(#a)"/>
+<rect x="40" y="60" width="340" height="144" fill="#fff" stroke="#222"/>
 <rect x="130.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="210.0" y="81" text-anchor="middle" font-size="12">Entry points</text>
-<rect x="54" y="90" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="114" text-anchor="middle" font-size="11">Chat console · Data Home box</text>
-<rect x="54" y="144" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="168" text-anchor="middle" font-size="11">Chat bridge (agent as a chat member)</text>
-<rect x="54" y="198" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="222" text-anchor="middle" font-size="11">Schedules · triggers · pipelines</text>
-<rect x="54" y="252" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="276" text-anchor="middle" font-size="11">REST /api/v1 + SSE event stream</text>
-<rect x="470" y="60" width="340" height="198" fill="#fff" stroke="#222"/>
+<rect x="54" y="90" width="149" height="40" fill="#fff" stroke="#222" /><text x="128" y="114" text-anchor="middle" font-size="11">Chat console</text>
+<rect x="217" y="90" width="149" height="40" fill="#fff" stroke="#222" /><text x="292" y="114" text-anchor="middle" font-size="11">Data Home</text>
+<rect x="54" y="144" width="149" height="40" fill="#fff" stroke="#222" /><text x="128" y="168" text-anchor="middle" font-size="11">Chat bridge</text>
+<rect x="217" y="144" width="149" height="40" fill="#fff" stroke="#222" /><text x="292" y="168" text-anchor="middle" font-size="11">Schedules</text>
+<rect x="470" y="60" width="340" height="144" fill="#fff" stroke="#222"/>
 <rect x="560.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="640.0" y="81" text-anchor="middle" font-size="12">Edge</text>
-<rect x="484" y="90" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="114" text-anchor="middle" font-size="11">Token verify (Keycloak, RS256)</text>
-<rect x="484" y="144" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="168" text-anchor="middle" font-size="11">Rate limit · daily allowance · plan</text>
-<rect x="484" y="198" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="222" text-anchor="middle" font-size="11">Admission: tenant, agent, abilities</text>
-<rect x="900" y="60" width="350" height="198" fill="#fff" stroke="#222"/>
+<rect x="484" y="90" width="149" height="40" fill="#fff" stroke="#222" /><text x="558" y="114" text-anchor="middle" font-size="11">Auth</text>
+<rect x="647" y="90" width="149" height="40" fill="#fff" stroke="#222" /><text x="722" y="114" text-anchor="middle" font-size="11">Rate limits</text>
+<rect x="484" y="144" width="149" height="40" fill="#fff" stroke="#222" /><text x="558" y="168" text-anchor="middle" font-size="11">Plan limits</text>
+<rect x="647" y="144" width="149" height="40" fill="#fff" stroke="#222" /><text x="722" y="168" text-anchor="middle" font-size="11">Streaming</text>
+<rect x="900" y="60" width="350" height="144" fill="#fff" stroke="#222"/>
 <rect x="995.0" y="64" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="1075.0" y="81" text-anchor="middle" font-size="12">Durable run</text>
-<rect x="914" y="90" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="114" text-anchor="middle" font-size="11">Every step appended to a run log</text>
-<rect x="914" y="144" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="168" text-anchor="middle" font-size="11">Resumes after a crash or restart</text>
-<rect x="914" y="198" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="222" text-anchor="middle" font-size="11">Cancel · reconnect · replay to SSE</text>
-<rect x="40" y="340" width="340" height="360" fill="#fff" stroke="#222"/>
-<rect x="130.0" y="344" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="210.0" y="361" text-anchor="middle" font-size="12">Context assembly</text>
-<rect x="54" y="370" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="394" text-anchor="middle" font-size="11">System prompt + agent instructions</text>
-<rect x="54" y="424" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="448" text-anchor="middle" font-size="11">Thread history, compacted by summary</text>
-<rect x="54" y="478" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="502" text-anchor="middle" font-size="11">Long-term memory (per person)</text>
-<rect x="54" y="532" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="556" text-anchor="middle" font-size="11">RAG over documents (pgvector)</text>
-<rect x="54" y="586" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="610" text-anchor="middle" font-size="11">Skills, loaded on demand (use_skill)</text>
-<rect x="54" y="640" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="664" text-anchor="middle" font-size="11">Data scope: workspace, catalogs</text>
-<rect x="470" y="340" width="340" height="360" fill="#fff" stroke="#222"/>
-<rect x="560.0" y="344" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="640.0" y="361" text-anchor="middle" font-size="12">How an agent works</text>
-<rect x="484" y="370" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="394" text-anchor="middle" font-size="11">1  build context</text>
-<rect x="484" y="424" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="448" text-anchor="middle" font-size="11">2  call the model</text>
-<rect x="484" y="478" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="502" text-anchor="middle" font-size="11">3  run the tool calls</text>
-<rect x="484" y="532" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="556" text-anchor="middle" font-size="11">4  append results, repeat</text>
-<rect x="484" y="586" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="610" text-anchor="middle" font-size="11">Stop: final answer · max 30 steps</text>
-<rect x="484" y="640" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="664" text-anchor="middle" font-size="11">Sub-agents: spawn · hand off · delegate</text>
-<rect x="900" y="340" width="350" height="360" fill="#fff" stroke="#222"/>
-<rect x="995.0" y="344" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="1075.0" y="361" text-anchor="middle" font-size="12">Tools</text>
-<rect x="914" y="370" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="394" text-anchor="middle" font-size="11">Built-in: web search, read page, images</text>
-<rect x="914" y="424" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="448" text-anchor="middle" font-size="11">Files and workspace (versioned)</text>
-<rect x="914" y="478" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="502" text-anchor="middle" font-size="11">Code interpreter (nsjail / k8s sandbox)</text>
-<rect x="914" y="532" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="556" text-anchor="middle" font-size="11">Data: tables · describe · SQL</text>
-<rect x="914" y="586" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="610" text-anchor="middle" font-size="11">MCP: operator servers + registry products</text>
-<rect x="914" y="640" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="664" text-anchor="middle" font-size="11">OAuth connectors (Notion, Linear…)</text>
-<rect x="40" y="760" width="340" height="198" fill="#fff" stroke="#222"/>
-<rect x="130.0" y="764" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="210.0" y="781" text-anchor="middle" font-size="12">Models</text>
-<rect x="54" y="790" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="814" text-anchor="middle" font-size="11">Providers: OpenAI · Anthropic · Gemini</text>
-<rect x="54" y="844" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="868" text-anchor="middle" font-size="11">Groq · OpenRouter · OpenAI-compatible</text>
-<rect x="54" y="898" width="312" height="40" fill="#fff" stroke="#222" /><text x="210" y="922" text-anchor="middle" font-size="11">Model per agent, retry, response cache</text>
-<rect x="470" y="760" width="340" height="252" fill="#fff" stroke="#222"/>
-<rect x="547.5" y="764" width="185" height="24" fill="#ffffff" stroke="#222222"/><text x="640.0" y="781" text-anchor="middle" font-size="12">Guardrails (middleware)</text>
-<rect x="484" y="790" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="814" text-anchor="middle" font-size="11">Risky tool → pause for human approval</text>
-<rect x="484" y="844" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="868" text-anchor="middle" font-size="11">Guardrails · schema validation</text>
-<rect x="484" y="898" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="922" text-anchor="middle" font-size="11">Truncate oversized content and history</text>
-<rect x="484" y="952" width="312" height="40" fill="#fff" stroke="#222" /><text x="640" y="976" text-anchor="middle" font-size="11">Audit log · OpenTelemetry · evals</text>
-<rect x="900" y="760" width="350" height="306" fill="#fff" stroke="#222"/>
-<rect x="995.0" y="764" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="1075.0" y="781" text-anchor="middle" font-size="12">State</text>
-<rect x="914" y="790" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="814" text-anchor="middle" font-size="11">Postgres: threads, run log, tasks, graph</text>
-<rect x="914" y="844" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="868" text-anchor="middle" font-size="11">Memory + vectors (pgvector)</text>
-<rect x="914" y="898" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="922" text-anchor="middle" font-size="11">File store · workspace snapshots</text>
-<rect x="914" y="952" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="976" text-anchor="middle" font-size="11">Redis event bus (optional)</text>
-<rect x="914" y="1006" width="322" height="40" fill="#fff" stroke="#222" /><text x="1075" y="1030" text-anchor="middle" font-size="11">Sealed at rest (sealing key)</text>
-<text x="30" y="1156" font-size="12" font-style="italic" fill="#444">Credentials never reach the model or the sandbox: Data and product tools get a per-call token exchanged for the person (RFC 8693); code reaches Data through a host-owned socket.</text>
+<rect x="914" y="90" width="154" height="40" fill="#fff" stroke="#222" /><text x="991" y="114" text-anchor="middle" font-size="11">Run log</text>
+<rect x="1082" y="90" width="154" height="40" fill="#fff" stroke="#222" /><text x="1159" y="114" text-anchor="middle" font-size="11">Resume</text>
+<rect x="914" y="144" width="154" height="40" fill="#fff" stroke="#222" /><text x="991" y="168" text-anchor="middle" font-size="11">Cancel</text>
+<rect x="1082" y="144" width="154" height="40" fill="#fff" stroke="#222" /><text x="1159" y="168" text-anchor="middle" font-size="11">Replay</text>
+<rect x="40" y="270" width="340" height="198" fill="#fff" stroke="#222"/>
+<rect x="130.0" y="274" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="210.0" y="291" text-anchor="middle" font-size="12">Context</text>
+<rect x="54" y="300" width="149" height="40" fill="#fff" stroke="#222" /><text x="128" y="324" text-anchor="middle" font-size="11">Instructions</text>
+<rect x="217" y="300" width="149" height="40" fill="#fff" stroke="#222" /><text x="292" y="324" text-anchor="middle" font-size="11">History</text>
+<rect x="54" y="354" width="149" height="40" fill="#fff" stroke="#222" /><text x="128" y="378" text-anchor="middle" font-size="11">Memory</text>
+<rect x="217" y="354" width="149" height="40" fill="#fff" stroke="#222" /><text x="292" y="378" text-anchor="middle" font-size="11">RAG</text>
+<rect x="54" y="408" width="149" height="40" fill="#fff" stroke="#222" /><text x="128" y="432" text-anchor="middle" font-size="11">Skills</text>
+<rect x="217" y="408" width="149" height="40" fill="#fff" stroke="#222" /><text x="292" y="432" text-anchor="middle" font-size="11">Data scope</text>
+<rect x="470" y="270" width="340" height="198" fill="#fff" stroke="#222"/>
+<rect x="560.0" y="274" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="640.0" y="291" text-anchor="middle" font-size="12">How an agent works</text>
+<rect x="484" y="300" width="149" height="40" fill="#fff" stroke="#222" /><text x="558" y="324" text-anchor="middle" font-size="11">Build context</text>
+<rect x="647" y="300" width="149" height="40" fill="#fff" stroke="#222" /><text x="722" y="324" text-anchor="middle" font-size="11">Call model</text>
+<rect x="484" y="354" width="149" height="40" fill="#fff" stroke="#222" /><text x="558" y="378" text-anchor="middle" font-size="11">Run tools</text>
+<rect x="647" y="354" width="149" height="40" fill="#fff" stroke="#222" /><text x="722" y="378" text-anchor="middle" font-size="11">Repeat</text>
+<rect x="484" y="408" width="149" height="40" fill="#fff" stroke="#222" /><text x="558" y="432" text-anchor="middle" font-size="11">Sub-agents</text>
+<rect x="647" y="408" width="149" height="40" fill="#fff" stroke="#222" /><text x="722" y="432" text-anchor="middle" font-size="11">Handoff</text>
+<rect x="900" y="270" width="350" height="198" fill="#fff" stroke="#222"/>
+<rect x="995.0" y="274" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="1075.0" y="291" text-anchor="middle" font-size="12">Tools</text>
+<rect x="914" y="300" width="154" height="40" fill="#fff" stroke="#222" /><text x="991" y="324" text-anchor="middle" font-size="11">Web</text>
+<rect x="1082" y="300" width="154" height="40" fill="#fff" stroke="#222" /><text x="1159" y="324" text-anchor="middle" font-size="11">Files</text>
+<rect x="914" y="354" width="154" height="40" fill="#fff" stroke="#222" /><text x="991" y="378" text-anchor="middle" font-size="11">Code sandbox</text>
+<rect x="1082" y="354" width="154" height="40" fill="#fff" stroke="#222" /><text x="1159" y="378" text-anchor="middle" font-size="11">Data SQL</text>
+<rect x="914" y="408" width="154" height="40" fill="#fff" stroke="#222" /><text x="991" y="432" text-anchor="middle" font-size="11">MCP</text>
+<rect x="1082" y="408" width="154" height="40" fill="#fff" stroke="#222" /><text x="1159" y="432" text-anchor="middle" font-size="11">Connectors</text>
+<rect x="40" y="520" width="340" height="144" fill="#fff" stroke="#222"/>
+<rect x="130.0" y="524" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="210.0" y="541" text-anchor="middle" font-size="12">Models</text>
+<rect x="54" y="550" width="149" height="40" fill="#fff" stroke="#222" /><text x="128" y="574" text-anchor="middle" font-size="11">OpenAI</text>
+<rect x="217" y="550" width="149" height="40" fill="#fff" stroke="#222" /><text x="292" y="574" text-anchor="middle" font-size="11">OpenAI-compatible</text>
+<rect x="54" y="604" width="149" height="40" fill="#fff" stroke="#222" /><text x="128" y="628" text-anchor="middle" font-size="11">Anthropic</text>
+<rect x="217" y="604" width="149" height="40" fill="#fff" stroke="#222" /><text x="292" y="628" text-anchor="middle" font-size="11">Gemini</text>
+<rect x="470" y="520" width="340" height="144" fill="#fff" stroke="#222"/>
+<rect x="560.0" y="524" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="640.0" y="541" text-anchor="middle" font-size="12">Guardrails</text>
+<rect x="484" y="550" width="149" height="40" fill="#fff" stroke="#222" /><text x="558" y="574" text-anchor="middle" font-size="11">Approvals</text>
+<rect x="647" y="550" width="149" height="40" fill="#fff" stroke="#222" /><text x="722" y="574" text-anchor="middle" font-size="11">Validation</text>
+<rect x="484" y="604" width="149" height="40" fill="#fff" stroke="#222" /><text x="558" y="628" text-anchor="middle" font-size="11">Truncation</text>
+<rect x="647" y="604" width="149" height="40" fill="#fff" stroke="#222" /><text x="722" y="628" text-anchor="middle" font-size="11">Tracing</text>
+<rect x="900" y="520" width="350" height="144" fill="#fff" stroke="#222"/>
+<rect x="995.0" y="524" width="160" height="24" fill="#ffffff" stroke="#222222"/><text x="1075.0" y="541" text-anchor="middle" font-size="12">State</text>
+<rect x="914" y="550" width="154" height="40" fill="#fff" stroke="#222" /><text x="991" y="574" text-anchor="middle" font-size="11">Postgres</text>
+<rect x="1082" y="550" width="154" height="40" fill="#fff" stroke="#222" /><text x="1159" y="574" text-anchor="middle" font-size="11">pgvector</text>
+<rect x="914" y="604" width="154" height="40" fill="#fff" stroke="#222" /><text x="991" y="628" text-anchor="middle" font-size="11">Files</text>
+<rect x="1082" y="604" width="154" height="40" fill="#fff" stroke="#222" /><text x="1159" y="628" text-anchor="middle" font-size="11">Redis</text>
+<text x="30" y="756" font-size="12" font-style="italic" fill="#444">Tools act with a per-call token exchanged for the person; no credential reaches the model or the sandbox.</text>
 </svg>
