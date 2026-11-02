@@ -91,9 +91,9 @@ def _center(sh):
     return sh["x"] + sh["w"] / 2, sh["y"] + sh["h"] / 2
 
 
-def svg(title):
+def svg(title, make=None):
     from xml.sax.saxutils import escape
-    shapes, edges, rings = scene()
+    shapes, edges, rings = (make or scene)()
     by = {s["id"]: s for s in shapes}
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" font-family="Helvetica,Arial,sans-serif">',
            '<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#444"/></marker>'
@@ -117,7 +117,9 @@ def svg(title):
             weight = ' font-weight="bold"' if sh["bold"] and n == 0 else ""
             out.append(f'<text x="{x + w / 2}" y="{top + n * 16}" text-anchor="middle" font-size="{sh["size"] if n == 0 else 11}"{weight}>{escape(line)}</text>')
 
-    draw(by["run"])
+    for sh in shapes:
+        if sh["kind"] == "round":
+            draw(sh)
     for a, b in rings:  # the loop: clockwise arcs between the four steps
         a1, b1 = math.radians(a + 22), math.radians(b - 22)
         x1, y1 = CX + R * math.cos(a1), CY + R * math.sin(a1)
@@ -126,33 +128,33 @@ def svg(title):
     for a, b, label, dashed in edges:
         sa, sb = by[a], by[b]
         (x1, y1), (x2, y2) = _clip(sa, _center(sb)), _clip(sb, _center(sa))
-        if a == "run":
+        if sa["kind"] == "round":
             x1, y1 = x2, sa["y"] + sa["h"]
         out.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="{"#888" if dashed else "#333"}" stroke-width="{1.5 if dashed else 2}"{" stroke-dasharray=\"6 4\"" if dashed else ""} marker-end="url(#a)"/>')
         if label:
             out.append(f'<text x="{(x1 + x2) / 2:.0f}" y="{(y1 + y2) / 2 - 6:.0f}" text-anchor="middle" font-size="11" stroke="#fff" stroke-width="5" paint-order="stroke">{escape(label)}</text>')
     for sh in shapes:
-        if sh["id"] != "run":
+        if sh["kind"] != "round":
             draw(sh)
     out.append("</svg>")
     return "\n".join(out)
 
 
-def drawio(title, n):
+def drawio(title, n, name="Loamz Agents", make=None):
     from xml.sax.saxutils import escape
-    shapes, edges, rings = scene()
+    shapes, edges, rings = (make or scene)()
     kinds = {"rect": "rounded=1;arcSize=10;", "round": "rounded=1;arcSize=5;", "ellipse": "ellipse;", "rhombus": "rhombus;"}
     cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
     for sh in shapes:
         style = (kinds[sh["kind"]] + f'whiteSpace=wrap;html=1;fillColor={sh["fill"]};strokeColor={sh["stroke"]};fontSize={sh["size"]};'
                  + ("dashed=1;" if sh["dashed"] else "") + ("fontStyle=1;" if sh["bold"] else "") + ("verticalAlign=top;" if sh["kind"] == "round" else ""))
-        value = escape(sh["label"]).replace("\n", "&lt;br&gt;")
+        value = escape(sh["label"], {'"': "&quot;"}).replace("\n", "&lt;br&gt;")
         cells.append(f'<mxCell id="{sh["id"]}" value="{value}" style="{style}" vertex="1" parent="1"><mxGeometry x="{sh["x"]:.0f}" y="{sh["y"]:.0f}" width="{sh["w"]:.0f}" height="{sh["h"]:.0f}" as="geometry"/></mxCell>')
     order = ["ctx", "model", "tools", "observe", "ctx"]
-    for k in range(4):
+    for k in range(4 if rings else 0):
         cells.append(f'<mxCell id="ring{k}" style="curved=1;endArrow=classic;html=1;strokeColor=#9673a6;strokeWidth=3;" edge="1" parent="1" source="{order[k]}" target="{order[k + 1]}"><mxGeometry relative="1" as="geometry"/></mxCell>')
     for k, (a, b, label, dashed) in enumerate(edges):
         style = "endArrow=classic;html=1;fontSize=11;" + ("dashed=1;strokeColor=#888888;" if dashed else "strokeWidth=2;")
-        cells.append(f'<mxCell id="e{k}" value="{escape(label)}" style="{style}" edge="1" parent="1" source="{a}" target="{b}"><mxGeometry relative="1" as="geometry"/></mxCell>')
+        cells.append(f'<mxCell id="e{k}" value="{escape(label, {chr(34): '&quot;'})}" style="{style}" edge="1" parent="1" source="{a}" target="{b}"><mxGeometry relative="1" as="geometry"/></mxCell>')
     cells.append(f'<mxCell id="note" value="{escape(title)}" style="text;html=1;fontStyle=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="200" y="{H - 30}" width="900" height="24" as="geometry"/></mxCell>')
-    return f'<diagram id="p{n}" name="Loamz Agents"><mxGraphModel grid="0" pageWidth="{W}" pageHeight="{H}"><root>{"".join(cells)}</root></mxGraphModel></diagram>'
+    return f'<diagram id="p{n}" name="{name}"><mxGraphModel grid="0" pageWidth="{W}" pageHeight="{H}"><root>{"".join(cells)}</root></mxGraphModel></diagram>'

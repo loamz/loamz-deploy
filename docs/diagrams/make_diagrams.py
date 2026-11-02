@@ -132,8 +132,17 @@ def drawio(spec, n, name):
 if __name__ == "__main__":
     import agents_scene
     NOTE = "Tools act with a per-call token exchanged for the person; no credential reaches the model or the sandbox."
-    pages = [drawio(s, i, k) if k != "Loamz Agents" else agents_scene.drawio(NOTE, i) for i, (k, s) in enumerate(PAGES.items())]
+    import chat_scene
+    CHAT = "The server can order, store and deliver messages but cannot open them. Back up the authority key and the backup key."
+    def page(k, s, i):
+        if k == "Loamz Agents":
+            return agents_scene.drawio(NOTE, i)
+        if k == "Loamz Chat":
+            return agents_scene.drawio(CHAT, i, "Loamz Chat", chat_scene.scene)
+        return drawio(s, i, k)
+    pages = [page(k, s, i) for i, (k, s) in enumerate(PAGES.items())]
     open("loamz.drawio", "w").write('<mxfile host="app.diagrams.net">' + "".join(pages) + "</mxfile>\n")
     for k, s in PAGES.items():
-        open(f"{k.lower().replace(' ', '-')}.svg", "w").write(svg(s, k) if k != "Loamz Agents" else agents_scene.svg(NOTE))
+        text = agents_scene.svg(NOTE) if k == "Loamz Agents" else agents_scene.svg(CHAT, chat_scene.scene) if k == "Loamz Chat" else svg(s, k)
+        open(f"{k.lower().replace(' ', '-')}.svg", "w").write(text)
     print("wrote loamz.drawio and", len(PAGES), "svg files")
