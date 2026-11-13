@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BACKUP_DIR="{{ loamz_backup_dir | default('/var/backups/loamz') }}"
+mkdir -p "$BACKUP_DIR"
+
+POSTGRES_DATA_URL="{{ loamz_postgres_data_url | default('postgres://data@127.0.0.1:5432/data') }}"
+POSTGRES_KEYCLOAK_URL="{{ loamz_postgres_keycloak_url | default('postgres://keycloak@127.0.0.1:5432/keycloak') }}"
+
+/usr/local/bin/loamz-data-backup "$BACKUP_DIR" "$POSTGRES_DATA_URL" "$POSTGRES_KEYCLOAK_URL"

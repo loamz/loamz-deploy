@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BACKUP_DIR="{{ loamz_backup_dir | default('/var/backups/loamz') }}"
+ADMIN_URL="{{ loamz_postgres_admin_url | default('postgres://postgres@127.0.0.1:5432/postgres') }}"
+
+latest=$(ls -t "$BACKUP_DIR"/data-*.dump 2>/dev/null | head -n 1 || true)
+if [ -z "$latest" ]; then
+    echo "ALERT: No data backup dumps found in $BACKUP_DIR to test restore!" >&2
+    logger -p user.emerg "LOAMZ RESTORE CHECK ALERT: No data backup dumps found in $BACKUP_DIR"
+    exit 1
+fi
+
+if ! /usr/local/bin/loamz-data-restore-check "$latest" "$ADMIN_URL"; then
+    echo "ALERT: Restore verification failed for $latest!" >&2
+    logger -p user.emerg "LOAMZ RESTORE CHECK ALERT: Restore verification failed for $latest"
+    exit 1
+fi
+
+echo "Loamz restore check passed successfully for $latest"

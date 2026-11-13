@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily Loamz Data backup
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+Group=postgres
+ExecStart=/usr/local/bin/loamz-data-backup-run
+StandardOutput=journal
+StandardError=journal

@@ -163,6 +163,74 @@
       ],
       "defaultClientScopes": ["basic", "roles", "organization"],
       "optionalClientScopes": []
+    },
+    {
+      "clientId": "loamz-openbao",
+      "name": "OpenBao",
+      "description": "Single sign-on for the OpenBao console and CLI.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "{{ loamz_openbao_client_secret | default('${LOAMZ_OPENBAO_CLIENT_SECRET}') }}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "{{ scheme | default('https') }}://vault.{{ domain }}/ui/vault/auth/oidc/oidc/callback",
+        "http://localhost:8250/oidc/callback"
+      ],
+      "webOrigins": ["+"],
+      "defaultClientScopes": ["basic", "profile", "email", "roles"],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "roles from the client's roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "loamz-openbao",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "loamz-rustfs",
+      "name": "RustFS Console",
+      "description": "Single sign-on for the RustFS storage console.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "{{ loamz_rustfs_client_secret | default('${LOAMZ_RUSTFS_CLIENT_SECRET}') }}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "{{ scheme | default('https') }}://s3-console.{{ domain }}/*",
+        "{{ scheme | default('https') }}://s3.{{ domain }}/*"
+      ],
+      "webOrigins": ["+"],
+      "defaultClientScopes": ["basic", "profile", "email", "roles"],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "policy from the client's roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "loamz-rustfs",
+            "claim.name": "policy",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
     }{% if dev | default(false) %},
     {
       "clientId": "loamz-data-test",
@@ -188,7 +256,15 @@
   "roles": {
     "client": {
       "loamz-data": [
-        { "name": "account-admin", "description": "May manage this account in Loamz Data: workspaces, identities, catalogs, compute, usage." }
+        { "name": "account-admin", "description": "May manage this account in Loamz Data: workspaces, identities, catalogs, compute, usage." },
+        { "name": "platform-admin", "description": "The installation's admin: creates organizations and adds people to them." }
+      ],
+      "loamz-openbao": [
+        { "name": "admin", "description": "May sign in to OpenBao with full access." },
+        { "name": "break-glass", "description": "May read the storage credential when Loamz Data is down: an hour, audited." }
+      ],
+      "loamz-rustfs": [
+        { "name": "consoleAdmin", "description": "May sign in to the RustFS console with full access." }
       ]
     }
   },
@@ -197,7 +273,7 @@
       "username": "service-account-loamz-data-directory",
       "enabled": true,
       "serviceAccountClientId": "loamz-data-directory",
-      "clientRoles": { "realm-management": ["view-users", "query-users", "query-groups", "view-realm"] }
+      "clientRoles": { "realm-management": ["view-users", "query-users", "query-groups", "view-realm", "manage-users", "manage-realm"] }
     }
   ],
 {% if dev | default(false) %}
