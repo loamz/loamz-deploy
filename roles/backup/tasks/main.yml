@@ -27,14 +27,14 @@
 
 - name: Official rclone
   ansible.builtin.unarchive:
-    src: "https://downloads.rclone.org/v{{ rclone_version }}/rclone-v{{ rclone_version }}-linux-arm64.zip"
+    src: "https://downloads.rclone.org/v{{ rclone_version }}/rclone-v{{ rclone_version }}-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) == 'aarch64' else 'amd64' }}.zip"
     dest: /tmp
     remote_src: true
-    creates: "/tmp/rclone-v{{ rclone_version }}-linux-arm64/rclone"
+    creates: "/tmp/rclone-v{{ rclone_version }}-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) == 'aarch64' else 'amd64' }}/rclone"
 
 - name: Put it first on the path
   ansible.builtin.copy:
-    src: "/tmp/rclone-v{{ rclone_version }}-linux-arm64/rclone"
+    src: "/tmp/rclone-v{{ rclone_version }}-linux-{{ 'arm64' if (ansible_architecture | default('x86_64')) == 'aarch64' else 'amd64' }}/rclone"
     dest: /usr/local/bin/rclone
     mode: "0755"
     remote_src: true
@@ -121,6 +121,8 @@
     state: started
     enabled: true
     daemon_reload: true
+  when: ansible_virtualization_type | default('') not in ['docker', 'container']
+  ignore_errors: true
 
 # --- Loamz Data Backup & Weekly Restore Verification ---
 - name: Loamz Data backup folder
@@ -183,4 +185,6 @@
   loop:
     - loamz-data-backup.timer
     - loamz-data-restore-check.timer
+  when: ansible_virtualization_type | default('') not in ['docker', 'container']
+  ignore_errors: true
 

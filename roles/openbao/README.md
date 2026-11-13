@@ -5,36 +5,69 @@ This role deploys OpenBao for production secret storage with Raft backend and au
 ## Architecture
 
 - **Storage:** Raft storage engine located at `{{ openbao_data_dir }}` (`/var/lib/openbao/data`).
-- **Audit Logging:** Configured via `audit "file" "stdout"` in `/etc/openbao/openbao.hcl` (OpenBao strictly requires audit device declarations in configuration file, refusing creation over HTTP API).
+- **Initialization & Unsealing:**
+  - Initialized with **3 key shares and a threshold of 2**.
+  - Unseal keys and root token are **never written to disk** on the server.
+  - Printed once to the operator terminal at initial bootstrap with a clear "save these offline now" notice (`no_log: true` prevents recording in logs).
+  - Bootstrap automatically unseals with 2 keys, applies policies, configures AppRole and OIDC, and then **revokes the root token**.
+  - **Operator Unseal Handler:** Auto-unseal is out of scope. After a server reboot or service restart, OpenBao enters sealed mode. An Ansible handler notifies the operator and waits for unseal with 2 key shares before continuing.
+- **Audit Logging:** Configured via `audit "file" "stdout"` in `/etc/openbao/openbao.hcl`.
 - **AppRole Authentication (`loamz-data`):**
   - Policy: `server-approle` (`secret/data/loamz-data/*` read-only).
-  - Secret ID stored as systemd credential: `/etc/loamz-data/credentials/openbao_secret_id`.
-  - Role ID exported to Loamz Data server environment (`LOAMZ_DATA_OPENBAO_ROLE_ID`).
+  - Role ID: `/etc/loamz-data/credentials/openbao_role_id` (mode 0644).
+  - Secret ID: `/etc/loamz-data/credentials/openbao_secret_id` (mode 0600).
 - **OIDC Authentication (`auth/oidc`):**
   - Integrated with Keycloak realm `loamz` via client `loamz-openbao`.
   - Role `default`: Bound to claim `roles = ["admin"]`, assigns policy `loamz-admin`.
   - Role `break-glass`: Bound to claim `roles = ["break-glass"]`, assigns policy `break-glass` (1-hour TTL, read-only to `secret/data/loamz-data/bucket`).
 
-## Verification Commands ("Done when")
+## Manual Operator Unseal Command
 
-### 1. Server Starts with AppRole Secret ID Only
-
-Verify that the server accesses OpenBao solely via its systemd credential and AppRole:
+When the server restarts, OpenBao remains sealed until an operator submits 2 of the 3 unseal keys:
 
 ```bash
-# 1. Verify AppRole login using generated role_id and systemd credential
-ROLE_ID=$(curl -s -H "X-Vault-Token: $ROOT_TOKEN" http://127.0.0.1:8200/v1/auth/approle/role/loamz-data/role-id | jq -r .data.role_id)
+export VAULT_ADDR="http://127.0.0.1:8200"
+bao operator unseal <KEY_SHARE_1>
+bao operator unseal <KEY_SHARE_2>
+```
+
+Or via curl:
+
+```bash
+curl -s -X POST http://127.0.0.1:8200/v1/sys/unseal -d '{"key": "<KEY_SHARE_1>"}'
+curl -s -X POST http://127.0.0.1:8200/v1/sys/unseal -d '{"key": "<KEY_SHARE_2>"}'
+```
+
+## Verification Commands ("Done when")
+
+### 1. AppRole Authentication & Root Token Rejection
+
+Verify that the Loamz Data server logs in using stored credentials, and the revoked root token is rejected:
+
+```bash
+ROLE_ID=$(cat /etc/loamz-data/credentials/openbao_role_id)
 SECRET_ID=$(cat /etc/loamz-data/credentials/openbao_secret_id)
 
-SERVER_TOKEN=$(curl -s -X POST http://127.0.0.1:8200/v1/auth/approle/login \
+# 1. Log in via AppRole
+APP_TOKEN=$(curl -s -X POST http://127.0.0.1:8200/v1/auth/approle/login \
   -d "{\"role_id\":\"$ROLE_ID\",\"secret_id\":\"$SECRET_ID\"}" | jq -r .auth.client_token)
 
-# 2. Confirm token has 'server-approle' policy and can read server secrets
-curl -s -H "X-Vault-Token: $SERVER_TOKEN" http://127.0.0.1:8200/v1/secret/data/loamz-data/bucket | jq .
+# 2. Confirm token has 'server-approle' policy and can access secret/data/loamz-data/*
+curl -s -H "X-Vault-Token: $APP_TOKEN" http://127.0.0.1:8200/v1/secret/data/loamz-data/bucket | jq .
 
-# 3. Confirm server cannot read unauthorized paths
-curl -s -H "X-Vault-Token: $SERVER_TOKEN" http://127.0.0.1:8200/v1/secret/data/other-app
-# Returns HTTP 403 Forbidden
+# 3. Confirm root token is revoked and returns HTTP 403 Forbidden
+curl -s -H "X-Vault-Token: <BOOTSTRAP_ROOT_TOKEN>" http://127.0.0.1:8200/v1/auth/token/lookup-self | jq .
+# Expected output: {"errors": ["permission denied"]}
+```
+
+### 2. OIDC Authentication Against Realm
+
+Verify that OpenBao generates valid Keycloak OIDC authorization URLs for role `default`:
+
+```bash
+curl -s -X POST http://127.0.0.1:8200/v1/auth/oidc/oidc/auth_url \
+  -d '{"role":"default","redirect_uri":"http://localhost:8200/ui/vault/auth/oidc/oidc/callback"}' | jq .data.auth_url
+# Expected output: "http://127.0.0.1:8082/realms/loamz/protocol/openid-connect/auth?client_id=loamz-openbao..."
 ```
 
 ### 2. Break-Glass Sign-in Reads Bucket Credential and Nothing Else

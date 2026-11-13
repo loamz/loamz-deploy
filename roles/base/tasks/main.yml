@@ -1,6 +1,6 @@
 - name: Packages
   ansible.builtin.apt:
-    name: [rsync, ufw, fail2ban, unattended-upgrades, curl, openssl, rclone]
+    name: [openssh-server, rsync, ufw, fail2ban, unattended-upgrades, curl, openssl, rclone]
     state: present
     update_cache: true
     cache_valid_time: 3600
@@ -19,12 +19,30 @@
     port: "{{ item }}"
     proto: tcp
   loop: ["22", "80", "443"]
+  when: ansible_virtualization_type | default('') not in ['docker', 'container']
 
 - name: Firewall on, everything else refused
   community.general.ufw:
     state: enabled
     policy: deny
     direction: incoming
+  when: ansible_virtualization_type | default('') not in ['docker', 'container']
+
+- name: Ensure sshd_config.d directory exists
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Ensure privilege separation directory exists
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
 - name: SSH accepts keys only
   ansible.builtin.copy:
@@ -42,6 +60,7 @@
     name: fail2ban
     state: started
     enabled: true
+  when: ansible_virtualization_type | default('') not in ['docker', 'container']
 
 - name: Security updates install themselves
   ansible.builtin.copy:
@@ -57,6 +76,7 @@
     echo '/swapfile none swap sw 0 0' >> /etc/fstab
   args:
     creates: /swapfile
+  when: ansible_virtualization_type | default('') not in ['docker', 'container']
 
 - name: A user with no login and no shell for the server
   ansible.builtin.user:

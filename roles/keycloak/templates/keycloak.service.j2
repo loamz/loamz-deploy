@@ -1,7 +1,7 @@
 [Unit]
 Description=Keycloak (sign-in for Loamz)
-After=docker.service postgresql.service
-Requires=docker.service postgresql.service
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
 
 [Service]
 Restart=always

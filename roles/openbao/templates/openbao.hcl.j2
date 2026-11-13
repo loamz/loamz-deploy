@@ -1,6 +1,5 @@
 # OpenBao configuration (three-node Raft in production)
 ui = true
-disable_mlock = false
 
 storage "raft" {
   path    = "{{ openbao_data_dir | default('/var/lib/openbao/data') }}"

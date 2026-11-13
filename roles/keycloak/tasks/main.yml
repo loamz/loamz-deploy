@@ -10,6 +10,7 @@
     name: docker
     state: started
     enabled: true
+  when: ansible_virtualization_type | default('') not in ['docker', 'container']
 
 - name: Directories
   ansible.builtin.file:
