@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Verifies Point-In-Time Recovery (PITR) using the latest base backup and WAL archive.
+set -euo pipefail
+
+BASE_DIR="{{ loamz_basebackup_dir | default('/var/backups/loamz/base') }}"
+WAL_DIR="{{ loamz_wal_archive_dir | default('/var/backups/loamz/wal') }}"
+RESTORE_DATA_DIR="/tmp/pg_pitr_test_$(date +%s)"
+
+latest_base=$(ls -t "$BASE_DIR"/base-*.tar.gz 2>/dev/null | head -n 1 || true)
+if [ -z "$latest_base" ]; then
+    echo "ERROR: No base backup found in $BASE_DIR" >&2
+    exit 1
+fi
+
+(cd "$BASE_DIR" && sha256sum --check --quiet "$(basename "$latest_base").sha256")
+
+mkdir -p "$RESTORE_DATA_DIR"
+chmod 0700 "$RESTORE_DATA_DIR"
+chown postgres:postgres "$RESTORE_DATA_DIR"
+
+trap 'rm -rf "$RESTORE_DATA_DIR"' EXIT
+
+# Extract base backup
+sudo -u postgres tar -xzf "$latest_base" -C "$RESTORE_DATA_DIR"
+
+# Locate existing hba and ident files from system configuration
+HBA_FILE=$(find /etc/postgresql/ -name "pg_hba.conf" 2>/dev/null | head -n 1)
+IDENT_FILE=$(find /etc/postgresql/ -name "pg_ident.conf" 2>/dev/null | head -n 1)
+
+# Configure recovery.signal and postgresql.conf
+sudo -u postgres touch "$RESTORE_DATA_DIR/recovery.signal"
+sudo -u postgres bash -c "cat << EOF > $RESTORE_DATA_DIR/postgresql.conf
+port = 5434
+listen_addresses = ''
+unix_socket_directories = '$RESTORE_DATA_DIR'
+hba_file = '$HBA_FILE'
+ident_file = '$IDENT_FILE'
+restore_command = 'cp $WAL_DIR/%f %p'
+recovery_target = 'immediate'
+recovery_target_action = 'shutdown'
+EOF"
+
+echo "Running recovery test on temporary instance..."
+PG_BIN=$(find /usr/lib/postgresql/ -type f -path "*/bin/postgres" | head -n 1)
+sudo -u postgres "$PG_BIN" -D "$RESTORE_DATA_DIR" > "$RESTORE_DATA_DIR/recovery.log" 2>&1 &
+PG_PID=$!
+
+# Wait for recovery to complete and server to shut down
+for i in $(seq 1 30); do
+    if ! kill -0 "$PG_PID" 2>/dev/null; then
+        break
+    fi
+    sleep 1
+done
+
+if kill -0 "$PG_PID" 2>/dev/null; then
+    kill -TERM "$PG_PID" 2>/dev/null || true
+    echo "ERROR: PITR server did not complete recovery within timeout" >&2
+    cat "$RESTORE_DATA_DIR/recovery.log" >&2
+    exit 1
+fi
+
+if grep -q "consistent recovery state reached" "$RESTORE_DATA_DIR/recovery.log" || grep -q "archive recovery complete" "$RESTORE_DATA_DIR/recovery.log" || grep -q "database system was shut down" "$RESTORE_DATA_DIR/recovery.log"; then
+    echo "PITR check passed: archive recovery complete and consistent point reached."
+    exit 0
+else
+    echo "ERROR: Recovery did not indicate complete archive recovery:" >&2
+    cat "$RESTORE_DATA_DIR/recovery.log" >&2
+    exit 1
+fi

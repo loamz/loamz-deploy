@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Archives PostgreSQL WAL segments to local archive and remote object store (if configured).
+set -euo pipefail
+WAL_PATH="$1"
+WAL_FILE="$2"
+ARCHIVE_DIR="{{ loamz_wal_archive_dir | default('/var/backups/loamz/wal') }}"
+mkdir -p "$ARCHIVE_DIR"
+chown postgres:postgres "$ARCHIVE_DIR" 2>/dev/null || true
+
+# 1. Copy to local WAL storage
+if [ ! -f "$ARCHIVE_DIR/$WAL_FILE" ]; then
+    cp "$WAL_PATH" "$ARCHIVE_DIR/$WAL_FILE.tmp"
+    mv "$ARCHIVE_DIR/$WAL_FILE.tmp" "$ARCHIVE_DIR/$WAL_FILE"
+fi
+
+# 2. If object store is configured (e.g. rclone remote), copy to object store
+{% if wal_object_store_remote is defined and wal_object_store_remote | length > 0 %}
+rclone copyto "$ARCHIVE_DIR/$WAL_FILE" "{{ wal_object_store_remote }}/$WAL_FILE" --quiet || true
+{% endif %}
+
+exit 0

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Generates a consistent base backup of PostgreSQL cluster for point-in-time recovery.
+set -euo pipefail
+BASE_DIR="{{ loamz_basebackup_dir | default('/var/backups/loamz/base') }}"
+mkdir -p "$BASE_DIR"
+chown postgres:postgres "$BASE_DIR" 2>/dev/null || true
+STAMP=$(date -u +%Y%m%d-%H%M%S)
+TARGET_FILE="$BASE_DIR/base-$STAMP.tar.gz"
+
+sudo -u postgres pg_basebackup -D - -Ft -z -X fetch > "$TARGET_FILE"
+(cd "$BASE_DIR" && sha256sum "$(basename "$TARGET_FILE")" > "$(basename "$TARGET_FILE").sha256")
+echo "base backup ok: $TARGET_FILE ($(du -h "$TARGET_FILE" | cut -f1))"
+
+{% if wal_object_store_remote is defined and wal_object_store_remote | length > 0 %}
+rclone copyto "$TARGET_FILE" "{{ wal_object_store_remote }}/base/$(basename "$TARGET_FILE")" --quiet || true
+rclone copyto "$TARGET_FILE.sha256" "{{ wal_object_store_remote }}/base/$(basename "$TARGET_FILE").sha256" --quiet || true
+{% endif %}

@@ -1,0 +1,5 @@
+# PostgreSQL WAL Archiving & Point-In-Time Recovery Configuration
+wal_level = replica
+archive_mode = on
+archive_command = '/usr/local/bin/loamz-wal-archive %p %f'
+archive_timeout = {{ postgres_archive_timeout | default(60) }}

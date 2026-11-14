@@ -1,4 +1,4 @@
 - name: Loamz on one machine
   hosts: chat
   become: true
-  roles: [base, postgres, keycloak, app, agents, bridge, product, caddy, backup]
+  roles: [base, postgres, keycloak, openbao, app, agents, data, bridge, product, caddy, backup]

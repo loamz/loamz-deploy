@@ -1,0 +1,409 @@
+---
+- name: OpenBao system user and group
+  ansible.builtin.user:
+    name: openbao
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: OpenBao directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: openbao
+    group: openbao
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: /etc/openbao, mode: "0750" }
+    - { path: /etc/openbao/policies, mode: "0750" }
+    - { path: "{{ openbao_data_dir | default('/var/lib/openbao/data') }}", mode: "0700" }
+
+- name: Install OpenBao binary
+  ansible.builtin.get_url:
+    url: "https://github.com/openbao/openbao/releases/download/v{{ openbao_version | default('2.7.2') }}/openbao_{{ openbao_version | default('2.7.2') }}_linux_{{ 'arm64' if (ansible_architecture | default('amd64')) in ['aarch64', 'arm64'] else 'amd64' }}.tar.gz"
+    dest: "/tmp/openbao.tar.gz"
+    mode: "0644"
+  register: openbao_download
+  ignore_errors: true
+
+- name: Extract OpenBao binary if downloaded
+  ansible.builtin.unarchive:
+    src: "/tmp/openbao.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    creates: /usr/local/bin/bao
+    mode: "0755"
+  when: openbao_download is not failed
+
+- name: Check if OpenBao is already running
+  ansible.builtin.command: systemctl is-active openbao
+  register: openbao_service_check
+  failed_when: false
+  changed_when: false
+
+- name: OpenBao configuration file
+  ansible.builtin.template:
+    src: openbao.hcl.j2
+    dest: /etc/openbao/openbao.hcl
+    owner: openbao
+    group: openbao
+    mode: "0640"
+  notify: "{{ 'Restart openbao' if openbao_service_check.rc == 0 else [] }}"
+
+- name: OpenBao systemd service
+  ansible.builtin.template:
+    src: openbao.service.j2
+    dest: /etc/systemd/system/openbao.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "{{ 'Restart openbao' if openbao_service_check.rc == 0 else [] }}"
+
+- name: OpenBao service running
+  ansible.builtin.systemd:
+    name: openbao
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Upload ACL policies
+  ansible.builtin.copy:
+    src: "policies/{{ item }}"
+    dest: "/etc/openbao/policies/{{ item }}"
+    owner: openbao
+    group: openbao
+    mode: "0640"
+  loop:
+    - server-approle.hcl
+    - break-glass.hcl
+    - admin.hcl
+
+- name: Wait for OpenBao listener
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 8200
+    timeout: 30
+
+- name: Check OpenBao init status
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/sys/init
+    method: GET
+  register: openbao_init_status
+  ignore_errors: true
+
+- name: Is there a terminal to show the bootstrap credentials on?
+  ansible.builtin.shell: test -w /dev/tty
+  delegate_to: localhost
+  register: openbao_has_tty
+  changed_when: false
+  failed_when: false
+  when: openbao_init_status.json is defined and not openbao_init_status.json.initialized
+
+- name: Refuse to initialize OpenBao if its keys would be lost
+  ansible.builtin.fail:
+    msg: >-
+      OpenBao is not initialized, and there is nowhere to put its bootstrap credentials: no terminal is attached
+      and openbao_credentials_file is not set. The root token is revoked at the end of this play, so the unseal keys
+      would be lost and OpenBao could not be unsealed after a restart. Run the play from a terminal, or set
+      openbao_credentials_file to a path on the machine running Ansible (mode 0600) and move that file to offline storage.
+  when:
+    - openbao_init_status.json is defined and not openbao_init_status.json.initialized
+    - openbao_has_tty.rc | default(1) != 0
+    - openbao_credentials_file is not defined or not openbao_credentials_file
+
+- name: Initialize OpenBao if uninitialized (3 shares, threshold 2)
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/sys/init
+    method: POST
+    body_format: json
+    body:
+      secret_shares: 3
+      secret_threshold: 2
+  register: openbao_init_result
+  when: openbao_init_status.json is defined and not openbao_init_status.json.initialized
+
+- name: Display bootstrap credentials to operator terminal only
+  ansible.builtin.shell: |
+    if [ -w /dev/tty ]; then
+      cat << 'EOF' > /dev/tty
+    ======================================================================
+    CRITICAL: OPENBAO BOOTSTRAP CREDENTIALS - SAVE THESE OFFLINE NOW
+    ======================================================================
+    Root Token: {{ openbao_init_result.json.root_token }}
+    Unseal Key 1: {{ openbao_init_result.json['keys'][0] }}
+    Unseal Key 2: {{ openbao_init_result.json['keys'][1] }}
+    Unseal Key 3: {{ openbao_init_result.json['keys'][2] }}
+    Threshold: 2 of 3 keys required to unseal after reboot.
+    The root token will be REVOKED automatically after configuration.
+    ======================================================================
+    EOF
+    fi
+    {% if openbao_credentials_file is defined and openbao_credentials_file %}
+    cat << 'EOF' > "{{ openbao_credentials_file }}"
+    Root Token: {{ openbao_init_result.json.root_token }}
+    Unseal Key 1: {{ openbao_init_result.json['keys'][0] }}
+    Unseal Key 2: {{ openbao_init_result.json['keys'][1] }}
+    Unseal Key 3: {{ openbao_init_result.json['keys'][2] }}
+    EOF
+    chmod 0600 "{{ openbao_credentials_file }}"
+    {% endif %}
+  delegate_to: localhost
+  no_log: true
+  changed_when: false
+  when: openbao_init_result is defined and openbao_init_result.json is defined and openbao_init_result.json.root_token is defined
+
+- name: Set facts for root token and unseal keys in memory
+  ansible.builtin.set_fact:
+    openbao_root_token: "{{ openbao_init_result.json.root_token if (openbao_init_result is defined and openbao_init_result.json is defined and openbao_init_result.json.root_token is defined) else (vault_openbao_root_token | default('')) }}"
+    openbao_unseal_keys: "{{ openbao_init_result.json['keys'] if (openbao_init_result is defined and openbao_init_result.json is defined and 'keys' in openbao_init_result.json) else [] }}"
+  no_log: true
+
+- name: Unseal OpenBao with threshold of 2 keys during bootstrap
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/sys/unseal
+    method: POST
+    body_format: json
+    body:
+      key: "{{ item }}"
+  loop: "{{ openbao_unseal_keys[:2] }}"
+  when: openbao_unseal_keys | length >= 2
+  no_log: true
+  ignore_errors: true
+
+- name: Apply OpenBao ACL policies
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8200/v1/sys/policies/acl/{{ item.name }}"
+    method: PUT
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      policy: "{{ lookup('file', 'policies/' ~ item.file) }}"
+    status_code: [200, 204]
+  loop:
+    - { name: server-approle, file: server-approle.hcl }
+    - { name: break-glass, file: break-glass.hcl }
+    - { name: loamz-admin, file: admin.hcl }
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: Enable KV v2 secret engine
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/sys/mounts/secret
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      type: kv
+      options:
+        version: "2"
+    status_code: [200, 204, 400]
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+# Step 4: Enable AppRole auth method and configure role loamz-data
+- name: Enable AppRole auth method
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/sys/auth/approle
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      type: approle
+    status_code: [200, 204, 400]
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: Configure loamz-data AppRole
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/auth/approle/role/loamz-data
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      token_policies: ["server-approle"]
+      token_ttl: 1h
+      token_max_ttl: 4h
+    status_code: [200, 204]
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: Fetch loamz-data AppRole role_id
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/auth/approle/role/loamz-data/role-id
+    method: GET
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+  register: loamz_data_role_id_resp
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: Generate loamz-data AppRole secret_id
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/auth/approle/role/loamz-data/secret-id
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+  register: loamz_data_secret_id_resp
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: Ensure loamz-data system group exists
+  ansible.builtin.group:
+    name: loamz-data
+    system: true
+
+- name: Ensure server credentials directory
+  ansible.builtin.file:
+    path: /etc/loamz-data/credentials
+    state: directory
+    owner: root
+    group: loamz-data
+    mode: "0750"
+
+- name: Store server AppRole Role ID credential
+  ansible.builtin.copy:
+    dest: /etc/loamz-data/credentials/openbao_role_id
+    owner: root
+    group: loamz-data
+    mode: "0644"
+    content: "{{ loamz_data_role_id_resp.json.data.role_id if (loamz_data_role_id_resp.json is defined and loamz_data_role_id_resp.json.data is defined) else '' }}"
+  when: loamz_data_role_id_resp is not skipped and loamz_data_role_id_resp.json is defined and loamz_data_role_id_resp.json.data is defined
+
+- name: Store server AppRole Secret ID credential
+  ansible.builtin.copy:
+    dest: /etc/loamz-data/credentials/openbao_secret_id
+    owner: root
+    group: loamz-data
+    mode: "0640"
+    content: "{{ loamz_data_secret_id_resp.json.data.secret_id if (loamz_data_secret_id_resp.json is defined and loamz_data_secret_id_resp.json.data is defined) else '' }}"
+  when: loamz_data_secret_id_resp is not skipped and loamz_data_secret_id_resp.json is defined and loamz_data_secret_id_resp.json.data is defined
+  no_log: true
+
+- name: Populate initial Loamz Data secrets in OpenBao KV
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8200/v1/secret/data/loamz-data/{{ item.path }}"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      data: "{{ item.data }}"
+    status_code: [200, 204]
+  loop:
+    - path: bucket
+      data:
+        key_id: "{{ loamz_data_bucket_key_id | default('loamz-dev') }}"
+        secret: "{{ loamz_data_bucket_secret | default('loamz-dev-secret') }}"
+    - path: directory
+      data:
+        secret: "{{ loamz_data_directory_secret | default('loamz-data-directory-dev-secret') }}"
+    - path: metrics
+      data:
+        token: "{{ loamz_data_metrics_token | default('loamz-metrics-scrape-secret-32-chars') }}"
+    - path: dns
+      data:
+        token: "{{ loamz_dns_token | default('placeholder-dns-token') }}"
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+# Step 5: Enable OIDC auth method against Keycloak
+- name: Enable OIDC auth method
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/sys/auth/oidc
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      type: oidc
+      listing_visibility: unauth
+    status_code: [200, 204, 400]
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: Configure OIDC provider with Keycloak
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/auth/oidc/config
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      oidc_discovery_url: "{{ keycloak_internal_url | default('http://127.0.0.1:8081/realms/loamz') }}"
+      oidc_client_id: loamz-openbao
+      oidc_client_secret: "{{ loamz_openbao_client_secret | default('openbao-dev-only') }}"
+      default_role: default
+    status_code: [200, 204]
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: Configure default OIDC role for admin
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/auth/oidc/role/default
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      role_type: oidc
+      user_claim: preferred_username
+      oidc_scopes: ["profile", "email"]
+      bound_claims:
+        roles: ["admin"]
+      token_policies: ["loamz-admin"]
+      token_ttl: 8h
+      allowed_redirect_uris:
+        - "{{ scheme | default('https') }}://vault.{{ domain }}/ui/vault/auth/oidc/oidc/callback"
+        - "http://localhost:8250/oidc/callback"
+        - "http://127.0.0.1:8200/ui/vault/auth/oidc/oidc/callback"
+        - "http://localhost:8200/ui/vault/auth/oidc/oidc/callback"
+    status_code: [200, 204]
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: Configure break-glass OIDC role
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/auth/oidc/role/break-glass
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      role_type: oidc
+      user_claim: preferred_username
+      oidc_scopes: ["profile", "email"]
+      bound_claims:
+        roles: ["break-glass"]
+      token_policies: ["break-glass"]
+      token_ttl: 1h
+      token_max_ttl: 1h
+      allowed_redirect_uris:
+        - "{{ scheme | default('https') }}://vault.{{ domain }}/ui/vault/auth/oidc/oidc/callback"
+        - "http://localhost:8250/oidc/callback"
+        - "http://127.0.0.1:8200/ui/vault/auth/oidc/oidc/callback"
+        - "http://localhost:8200/ui/vault/auth/oidc/oidc/callback"
+    status_code: [200, 204]
+  when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+# Step 6: Revoke root token after bootstrap configuration completes
+- name: Revoke bootstrap root token
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8200/v1/auth/token/revoke-self
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    status_code: [200, 204]
+  when: openbao_init_result is defined and openbao_init_result.json is defined and openbao_init_result.json.root_token is defined
+  no_log: true
+
+- name: Clear root token from play memory
+  ansible.builtin.set_fact:
+    openbao_root_token: ""
+    openbao_unseal_keys: []
+  no_log: true
+

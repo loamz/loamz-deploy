@@ -10,6 +10,7 @@
     name: docker
     state: started
     enabled: true
+  when: ansible_virtualization_type | default('') not in ['docker', 'container']
 
 - name: Directories
   ansible.builtin.file:
@@ -60,11 +61,28 @@
     directory_mode: "0755"
   notify: Restart keycloak
 
+- name: The Loamz sign-in theme for docker test
+  ansible.builtin.copy:
+    src: theme/loamz/
+    dest: /tmp/loamz-keycloak/themes/loamz/
+    mode: preserve
+    directory_mode: "0755"
+  when: ansible_virtualization_type | default('') in ['docker', 'container']
+  ignore_errors: true
+
 - name: The realm (people, the chat app, Google sign-in), imported the first time Keycloak starts
   ansible.builtin.template:
     src: realm-loamz.json.j2
     dest: /etc/keycloak/import/realm-loamz.json
     mode: "0644"
+
+- name: The realm for docker test
+  ansible.builtin.template:
+    src: realm-loamz.json.j2
+    dest: /tmp/loamz-keycloak/import/realm-loamz.json
+    mode: "0644"
+  when: ansible_virtualization_type | default('') in ['docker', 'container']
+  ignore_errors: true
 
 - name: Read the administrator password
   ansible.builtin.slurp:
@@ -85,7 +103,31 @@
       GOOGLE_CLIENT_ID={{ google_client_id }}
       GOOGLE_CLIENT_SECRET={{ google_client_secret }}
       SMTP_PASSWORD={{ smtp_password }}
+      LOAMZ_DATA_DIRECTORY_SECRET={{ loamz_data_directory_secret | default('loamz-data-directory-dev-secret') }}
   no_log: true
+  notify: Restart keycloak
+
+- name: The settings Keycloak starts with for docker test
+  ansible.builtin.copy:
+    dest: /tmp/loamz-keycloak/keycloak.env
+    mode: "0644"
+    content: |
+      KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD={{ kc_admin_password.content | b64decode | trim }}
+      KC_DB_PASSWORD={{ kc_db_password.content | b64decode | trim }}
+      GOOGLE_CLIENT_ID={{ google_client_id }}
+      GOOGLE_CLIENT_SECRET={{ google_client_secret }}
+      SMTP_PASSWORD={{ smtp_password }}
+      LOAMZ_DATA_DIRECTORY_SECRET={{ loamz_data_directory_secret | default('loamz-data-directory-dev-secret') }}
+  when: ansible_virtualization_type | default('') in ['docker', 'container']
+  no_log: true
+  ignore_errors: true
+
+- name: Startup script
+  ansible.builtin.template:
+    src: keycloak-start.j2
+    dest: /usr/local/bin/keycloak-start
+    mode: "0755"
   notify: Restart keycloak
 
 - name: Service definition

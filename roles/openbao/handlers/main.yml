@@ -1,0 +1,25 @@
+- name: Restart openbao
+  ansible.builtin.systemd:
+    name: openbao
+    state: restarted
+    daemon_reload: true
+  notify: Wait for operator to unseal openbao
+
+- name: Wait for operator to unseal openbao
+  ansible.builtin.pause:
+    prompt: |
+      **********************************************************************
+      NOTICE: OpenBao has restarted and is currently SEALED.
+      Loamz Data secrets will NOT load until an operator unseals OpenBao.
+
+      To unseal OpenBao, run on the host:
+        bao operator unseal <key_share_1>
+        bao operator unseal <key_share_2>
+      (Provide 2 of the 3 unseal keys issued at bootstrap).
+
+      Or via HTTP API:
+        curl -X POST http://127.0.0.1:8200/v1/sys/unseal -d '{"key": "<key_1>"}'
+        curl -X POST http://127.0.0.1:8200/v1/sys/unseal -d '{"key": "<key_2>"}'
+      **********************************************************************
+      Press Enter to continue once unsealed.
+  when: not (openbao_skip_pause | default(false))

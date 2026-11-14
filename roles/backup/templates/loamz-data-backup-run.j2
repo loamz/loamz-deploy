@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$(id -u)" -eq 0 ]; then
+    exec su -s /bin/bash postgres "$0" "$@"
+fi
+
+BACKUP_DIR="{{ loamz_backup_dir | default('/var/backups/loamz') }}"
+mkdir -p "$BACKUP_DIR"
+
+POSTGRES_DATA_URL="{{ loamz_postgres_data_url | default('postgres://postgres@%2Fvar%2Frun%2Fpostgresql/data') }}"
+POSTGRES_KEYCLOAK_URL="{{ loamz_postgres_keycloak_url | default('postgres://postgres@%2Fvar%2Frun%2Fpostgresql/keycloak') }}"
+
+/usr/local/bin/loamz-data-backup "$BACKUP_DIR" "$POSTGRES_DATA_URL" "$POSTGRES_KEYCLOAK_URL"

@@ -1,0 +1,6 @@
+[Unit]
+Description=Alert on Loamz restore check failure
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'logger -p user.emerg "LOAMZ ALERT: Weekly restore check failed! Database recovery cannot be verified."; wall "ALERT: Loamz Data restore verification failed! Check journalctl -u loamz-data-restore-check.service"'
