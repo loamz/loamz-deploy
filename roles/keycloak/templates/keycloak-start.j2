@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -e
+exec /usr/bin/docker run --rm --name keycloak --network host \
+{% if ansible_virtualization_type | default('') in ['docker', 'container'] %}
+  --env-file /tmp/loamz-keycloak/keycloak.env \
+  -v /tmp/loamz-keycloak/import:/opt/keycloak/data/import:ro \
+  -v /tmp/loamz-keycloak/themes/loamz:/opt/keycloak/themes/loamz:ro \
+{% else %}
+  --env-file /etc/keycloak/keycloak.env \
+  -v /etc/keycloak/import:/opt/keycloak/data/import:ro \
+  -v /etc/keycloak/themes/loamz:/opt/keycloak/themes/loamz:ro \
+{% endif %}
+  -e KC_HTTP_PORT=8081 -e KC_HTTP_HOST=0.0.0.0 -e KC_HTTP_ENABLED=true \
+  -e KC_PROXY_HEADERS=xforwarded -e KC_CACHE=local \
+  -e KC_HOSTNAME_STRICT=false \
+  -e KC_DB=postgres -e KC_DB_URL=jdbc:postgresql://127.0.0.1:5432/keycloak -e KC_DB_USERNAME=keycloak \
+  -e KC_HEALTH_ENABLED=false -e KC_METRICS_ENABLED=false \
+  quay.io/keycloak/keycloak:26.8.1 start --import-realm

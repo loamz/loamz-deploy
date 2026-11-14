@@ -1,0 +1,20 @@
+[Unit]
+Description=Loamz Data Server
+After=network-online.target postgresql.service openbao.service keycloak.service
+Wants=network-online.target postgresql.service openbao.service
+
+[Service]
+Type=simple
+User={{ loamz_data_user }}
+Group={{ loamz_data_group }}
+EnvironmentFile=/etc/loamz-data/settings.env
+ExecStartPre=/opt/loamz-data/bin/loamz-data migrate
+ExecStart=/opt/loamz-data/bin/loamz-data serve
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -215,14 +215,14 @@
     path: /etc/loamz-data/credentials
     state: directory
     owner: root
-    group: root
-    mode: "0700"
+    group: loamz-data
+    mode: "0750"
 
 - name: Store server AppRole Role ID credential
   ansible.builtin.copy:
     dest: /etc/loamz-data/credentials/openbao_role_id
     owner: root
-    group: root
+    group: loamz-data
     mode: "0644"
     content: "{{ loamz_data_role_id_resp.json.data.role_id if (loamz_data_role_id_resp.json is defined and loamz_data_role_id_resp.json.data is defined) else '' }}"
   when: loamz_data_role_id_resp is not skipped and loamz_data_role_id_resp.json is defined and loamz_data_role_id_resp.json.data is defined
@@ -231,10 +231,37 @@
   ansible.builtin.copy:
     dest: /etc/loamz-data/credentials/openbao_secret_id
     owner: root
-    group: root
-    mode: "0600"
+    group: loamz-data
+    mode: "0640"
     content: "{{ loamz_data_secret_id_resp.json.data.secret_id if (loamz_data_secret_id_resp.json is defined and loamz_data_secret_id_resp.json.data is defined) else '' }}"
   when: loamz_data_secret_id_resp is not skipped and loamz_data_secret_id_resp.json is defined and loamz_data_secret_id_resp.json.data is defined
+  no_log: true
+
+- name: Populate initial Loamz Data secrets in OpenBao KV
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8200/v1/secret/data/loamz-data/{{ item.path }}"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      data: "{{ item.data }}"
+    status_code: [200, 204]
+  loop:
+    - path: bucket
+      data:
+        key_id: "{{ loamz_data_bucket_key_id | default('loamz-dev') }}"
+        secret: "{{ loamz_data_bucket_secret | default('loamz-dev-secret') }}"
+    - path: directory
+      data:
+        secret: "{{ loamz_data_directory_secret | default('loamz-data-directory-dev-secret') }}"
+    - path: metrics
+      data:
+        token: "{{ loamz_data_metrics_token | default('loamz-metrics-scrape-secret-32-chars') }}"
+    - path: dns
+      data:
+        token: "{{ loamz_dns_token | default('placeholder-dns-token') }}"
+  when: openbao_root_token | default('') | length > 0
   no_log: true
 
 # Step 5: Enable OIDC auth method against Keycloak

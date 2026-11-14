@@ -7,6 +7,10 @@
 {{ domain }} {
 	encode zstd gzip
 
+{% if caddy_tls_internal | default(false) or (ansible_virtualization_type | default('') in ['docker', 'container']) %}
+	tls internal
+{% endif %}
+
 	# The app talks to the server on this machine; everything else is the built web app.
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8090 {
@@ -17,7 +21,7 @@
 			}
 		}
 	}
-{% if agents_enabled | default(false) %}
+{% if (agents_enabled | default(false)) | bool %}
 	# The agent server, same address as the app (no cross-site calls). Replies stream, so nothing is buffered.
 	handle_path /agents-api/* {
 		reverse_proxy 127.0.0.1:8000 {
@@ -61,6 +65,10 @@
 # (ssh -L 8081:127.0.0.1:8081 ...) and http://localhost:8081.
 {{ auth_domain }} {
 	encode zstd gzip
+
+{% if caddy_tls_internal | default(false) or (ansible_virtualization_type | default('') in ['docker', 'container']) %}
+	tls internal
+{% endif %}
 	@private path /admin /admin/* /realms/master /realms/master/*
 	respond @private 403
 	reverse_proxy 127.0.0.1:8081
@@ -69,6 +77,56 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 	}
+}
+
+# Loamz Data: account site and workspace workbench sites (*.data.loamz.com and data.loamz.com)
+{{ data_domain | default('data.loamz.com') }}, *.{{ data_domain | default('data.loamz.com') }} {
+	encode zstd gzip
+
+{% if caddy_tls_internal | default(false) or (ansible_virtualization_type | default('') in ['docker', 'container']) %}
+	tls internal
+{% elif caddy_dns_provider | default('cloudflare') != '' %}
+	tls {
+		dns {{ caddy_dns_provider | default('cloudflare') }} {env.CF_API_TOKEN}
+	}
+{% endif %}
+
+	# Loamz Data API reverse-proxy
+	handle /api/* {
+		reverse_proxy 127.0.0.1:{{ loamz_data_port | default(8020) }} {
+			flush_interval -1
+			transport http {
+				response_header_timeout 0
+			}
+		}
+	}
+
+	# Health & readiness
+	handle /healthz {
+		reverse_proxy 127.0.0.1:{{ loamz_data_port | default(8020) }}
+	}
+
+	handle /readyz {
+		reverse_proxy 127.0.0.1:{{ loamz_data_port | default(8020) }}
+	}
+
+	# Static web files from the build
+	handle {
+		root * {{ loamz_data_web_dir | default('/opt/loamz-data/web') }}
+		try_files {path} {path}/index.html /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		Cross-Origin-Opener-Policy same-origin
+	}
+
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
 }
 
 {% for id in deployed_products | default([]) %}
@@ -93,6 +151,7 @@
 
 {% endfor %}
 {% for site in static_sites | default([]) %}
+{% if site.domain != (data_domain | default('data.loamz.com')) %}
 # Static site: {{ site.domain }}. Plain files, no scripts, no backend.
 {{ site.domain }} {
 	encode zstd gzip
@@ -113,5 +172,6 @@
 	redir https://{{ site.domain }}{uri} permanent
 }
 {% endfor %}
+{% endif %}
 
 {% endfor %}

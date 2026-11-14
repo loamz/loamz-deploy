@@ -1,0 +1,214 @@
+---
+- name: Loamz Data system group
+  ansible.builtin.group:
+    name: "{{ loamz_data_group }}"
+    system: true
+
+- name: Loamz Data system user
+  ansible.builtin.user:
+    name: "{{ loamz_data_user }}"
+    group: "{{ loamz_data_group }}"
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: Directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ loamz_data_install_dir }}", owner: root, group: root, mode: "0755" }
+    - { path: "{{ loamz_data_install_dir }}/bin", owner: root, group: root, mode: "0755" }
+    - { path: "{{ loamz_data_install_dir }}/web", owner: root, group: root, mode: "0755" }
+    - { path: "{{ loamz_data_config_dir }}", owner: root, group: "{{ loamz_data_group }}", mode: "0750" }
+    - { path: "{{ loamz_data_config_dir }}/credentials", owner: root, group: "{{ loamz_data_group }}", mode: "0750" }
+    - { path: "{{ loamz_data_data_dir }}", owner: "{{ loamz_data_user }}", group: "{{ loamz_data_group }}", mode: "0700" }
+
+- name: Ensure OpenBao credentials permissions for Loamz Data
+  ansible.builtin.file:
+    path: "{{ loamz_data_config_dir }}/credentials/{{ item.file }}"
+    owner: root
+    group: "{{ loamz_data_group }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { file: openbao_role_id, mode: "0644" }
+    - { file: openbao_secret_id, mode: "0640" }
+  ignore_errors: true
+
+- name: Extract release tarball if available
+  ansible.builtin.unarchive:
+    src: "{{ loamz_data_tarball }}"
+    dest: "{{ loamz_data_install_dir }}"
+    owner: root
+    group: root
+    mode: "0755"
+  when: loamz_data_tarball is defined
+  notify: Restart loamz-data
+
+- name: Ensure binary permissions
+  ansible.builtin.file:
+    path: "{{ loamz_data_install_dir }}/bin/loamz-data"
+    owner: root
+    group: root
+    mode: "0755"
+
+# Database credentials and setup
+- name: Database password, made once and kept only on this machine
+  ansible.builtin.shell: |
+    umask 077
+    openssl rand -hex 24 > {{ loamz_data_config_dir }}/db-password
+    chown root:{{ loamz_data_group }} {{ loamz_data_config_dir }}/db-password
+    chmod 0640 {{ loamz_data_config_dir }}/db-password
+  args:
+    creates: "{{ loamz_data_config_dir }}/db-password"
+
+- name: Read database password
+  ansible.builtin.slurp:
+    src: "{{ loamz_data_config_dir }}/db-password"
+  register: data_db_password_slurp
+  no_log: true
+
+- name: Set database credentials facts
+  ansible.builtin.set_fact:
+    data_db_password: "{{ data_db_password_slurp.content | b64decode | trim }}"
+  no_log: true
+
+- name: Loamz Data database user in PostgreSQL
+  become_user: postgres
+  community.postgresql.postgresql_user:
+    name: data
+    password: "{{ data_db_password }}"
+    role_attr_flags: "CREATEDB"
+  no_log: true
+  ignore_errors: true
+
+- name: Loamz Data database in PostgreSQL
+  become_user: postgres
+  community.postgresql.postgresql_db:
+    name: data
+    owner: data
+  ignore_errors: true
+
+- name: Read OpenBao AppRole Role ID
+  ansible.builtin.slurp:
+    src: "{{ loamz_data_config_dir }}/credentials/openbao_role_id"
+  register: openbao_role_id_slurp
+  ignore_errors: true
+
+- name: Set OpenBao Role ID fact
+  ansible.builtin.set_fact:
+    loamz_data_openbao_role_id_val: "{{ (openbao_role_id_slurp.content | b64decode | trim) if (openbao_role_id_slurp is defined and openbao_role_id_slurp.content is defined) else (loamz_data_openbao_role_id | default('')) }}"
+
+- name: Read OpenBao AppRole Secret ID
+  ansible.builtin.slurp:
+    src: "{{ loamz_data_config_dir }}/credentials/openbao_secret_id"
+  register: openbao_secret_id_slurp
+  ignore_errors: true
+  no_log: true
+
+- name: Set OpenBao Secret ID fact
+  ansible.builtin.set_fact:
+    loamz_data_openbao_secret_id_val: "{{ (openbao_secret_id_slurp.content | b64decode | trim) if (openbao_secret_id_slurp is defined and openbao_secret_id_slurp.content is defined) else '' }}"
+  no_log: true
+
+# Authenticate via AppRole and populate/verify secrets in OpenBao KV
+- name: Authenticate with OpenBao using AppRole
+  ansible.builtin.uri:
+    url: "{{ loamz_data_openbao_addr }}/v1/auth/approle/login"
+    method: POST
+    body_format: json
+    body:
+      role_id: "{{ loamz_data_openbao_role_id_val }}"
+      secret_id: "{{ loamz_data_openbao_secret_id_val }}"
+    status_code: 200
+  register: openbao_approle_login
+  when: loamz_data_openbao_role_id_val | length > 0 and loamz_data_openbao_secret_id_val | length > 0
+  no_log: true
+  ignore_errors: true
+
+- name: Populate Loamz Data secrets via AppRole client token if needed
+  ansible.builtin.uri:
+    url: "{{ loamz_data_openbao_addr }}/v1/secret/data/loamz-data/{{ item.path }}"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_approle_login.json.auth.client_token }}"
+    body_format: json
+    body:
+      data: "{{ item.data }}"
+    status_code: [200, 204]
+  loop:
+    - path: bucket
+      data:
+        key_id: "{{ loamz_data_bucket_key_id }}"
+        secret: "{{ loamz_data_bucket_secret }}"
+    - path: directory
+      data:
+        secret: "{{ loamz_data_directory_secret }}"
+    - path: metrics
+      data:
+        token: "{{ loamz_data_metrics_token }}"
+    - path: dns
+      data:
+        token: "{{ loamz_dns_token }}"
+  when: openbao_approle_login is defined and openbao_approle_login.json is defined and openbao_approle_login.json.auth is defined
+  no_log: true
+  ignore_errors: true
+
+- name: Set final database URL
+  ansible.builtin.set_fact:
+    loamz_data_database_url: "postgres://data:{{ data_db_password }}@127.0.0.1:5432/data"
+  no_log: true
+
+- name: Settings environment file
+  ansible.builtin.template:
+    src: settings.env.j2
+    dest: "{{ loamz_data_config_dir }}/settings.env"
+    owner: root
+    group: "{{ loamz_data_group }}"
+    mode: "0640"
+  notify: Restart loamz-data
+
+- name: Systemd service unit
+  ansible.builtin.template:
+    src: loamz-data.service.j2
+    dest: /etc/systemd/system/loamz-data.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart loamz-data
+
+- name: Service running and enabled
+  ansible.builtin.systemd:
+    name: loamz-data
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Wait for Loamz Data /healthz
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ loamz_data_port }}/healthz"
+    status_code: 200
+  register: data_healthz
+  until: data_healthz.status == 200
+  retries: 30
+  delay: 2
+
+- name: Wait for Loamz Data /readyz
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ loamz_data_port }}/readyz"
+    status_code: 200
+  register: data_readyz
+  until: data_readyz.status == 200
+  retries: 30
+  delay: 2
+
+- name: Verify /metrics scrape token protection
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ loamz_data_port }}/metrics"
+    headers:
+      Authorization: "Bearer {{ loamz_data_metrics_token }}"
+    status_code: 200
+  register: data_metrics

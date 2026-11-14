@@ -103,11 +103,26 @@
       "serviceAccountsEnabled": false,
       "frontchannelLogout": true,
       "rootUrl": "{{ scheme | default('https') }}://{{ data_domain | default('data.loamz.com') }}",
-      "redirectUris": ["{{ scheme | default('https') }}://{{ data_domain | default('data.loamz.com') }}/*"],
-      "webOrigins": ["{{ scheme | default('https') }}://{{ data_domain | default('data.loamz.com') }}"],
+      "redirectUris": [
+        "{{ scheme | default('https') }}://{{ data_domain | default('data.loamz.com') }}/*",
+        "http://{{ data_domain | default('data.loamz.com') }}/*",
+        "http://localhost:5180/*",
+        "http://127.0.0.1:5180/*",
+        "http://localhost:8020/*",
+        "http://127.0.0.1:8020/*"
+      ],
+      "webOrigins": [
+        "{{ scheme | default('https') }}://{{ data_domain | default('data.loamz.com') }}",
+        "http://{{ data_domain | default('data.loamz.com') }}",
+        "http://localhost:5180",
+        "http://127.0.0.1:5180",
+        "http://localhost:8020",
+        "http://127.0.0.1:8020",
+        "+"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "{{ scheme | default('https') }}://{{ data_domain | default('data.loamz.com') }}/*"
+        "post.logout.redirect.uris": "+"
       },
       "protocolMappers": [
         {
@@ -144,7 +159,7 @@
     {
       "clientId": "loamz-agents",
       "name": "Loamz Agents",
-      "description": "The agents server acting for a person: it exchanges the person's token (RFC 8693, standard token exchange) for one for loamz-data, and keeps its own service account for data no single person owns. A person's token must name this client in its audience to be exchanged.",
+      "description": "The agents server acting for a person: exchanges tokens (RFC 8693 standard token exchange) for loamz-data, with service account for shared data. A person token must name this client in audience.",
       "enabled": true,
       "publicClient": false,
       "secret": "${LOAMZ_AGENTS_SECRET}",

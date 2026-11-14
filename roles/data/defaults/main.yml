@@ -1,0 +1,26 @@
+---
+loamz_data_user: loamz-data
+loamz_data_group: loamz-data
+loamz_data_port: 8020
+loamz_data_install_dir: /opt/loamz-data
+loamz_data_config_dir: /etc/loamz-data
+loamz_data_data_dir: /var/lib/loamz-data
+loamz_data_tarball: "{{ playbook_dir }}/artifacts/loamz-data.tar.gz"
+
+loamz_data_bucket: loamz-data
+loamz_data_bucket_endpoint: http://127.0.0.1:9000
+loamz_data_bucket_sts_endpoint: http://127.0.0.1:9000
+loamz_data_bucket_key_id: loamz-dev
+loamz_data_bucket_secret: loamz-dev-secret
+loamz_data_directory_secret: loamz-data-directory-dev-secret
+loamz_data_metrics_token: loamz-metrics-scrape-secret-32-chars
+loamz_dns_token: placeholder-dns-token
+
+loamz_data_bucket_key_id_ref: "loamz-data/bucket#key_id"
+loamz_data_bucket_secret_ref: "loamz-data/bucket#secret"
+loamz_data_directory_secret_ref: "loamz-data/directory#secret"
+loamz_data_metrics_token_ref: "loamz-data/metrics#token"
+loamz_data_agent_clients: "loamz-agents"
+loamz_data_openbao_addr: "http://127.0.0.1:8200"
+loamz_data_oidc_issuer: "http://127.0.0.1:8081/realms/loamz"
+loamz_data_web_dir: /opt/loamz-data/web

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 BACKUP_DIR="{{ loamz_backup_dir | default('/var/backups/loamz') }}"
-ADMIN_URL="{{ loamz_postgres_admin_url | default('postgres://postgres@127.0.0.1:5432/postgres') }}"
+ADMIN_URL="{{ loamz_postgres_admin_url | default('postgres://postgres@%2Fvar%2Frun%2Fpostgresql/postgres') }}"
 
 latest=$(ls -t "$BACKUP_DIR"/data-*.dump 2>/dev/null | head -n 1 || true)
 if [ -z "$latest" ]; then

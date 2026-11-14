@@ -1,6 +1,6 @@
 - name: Packages
   ansible.builtin.apt:
-    name: [openssh-server, rsync, ufw, fail2ban, unattended-upgrades, curl, openssl, rclone]
+    name: "{{ [ 'openssh-server', 'rsync', 'ufw', 'fail2ban', 'unattended-upgrades', 'curl', 'openssl', 'rclone' ] + ([ 'libc6-arm64-cross' ] if (ansible_architecture | default('x86_64') != 'aarch64') else []) }}"
     state: present
     update_cache: true
     cache_valid_time: 3600
