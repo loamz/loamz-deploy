@@ -102,19 +102,34 @@
   register: openbao_init_result
   when: openbao_init_status.json is defined and not openbao_init_status.json.initialized
 
-- name: Display bootstrap credentials for operator (save offline now)
-  ansible.builtin.debug:
-    msg:
-      - "======================================================================"
-      - "CRITICAL: OPENBAO BOOTSTRAP CREDENTIALS - SAVE THESE OFFLINE NOW"
-      - "======================================================================"
-      - "Root Token: {{ openbao_init_result.json.root_token }}"
-      - "Unseal Key 1: {{ openbao_init_result.json['keys'][0] }}"
-      - "Unseal Key 2: {{ openbao_init_result.json['keys'][1] }}"
-      - "Unseal Key 3: {{ openbao_init_result.json['keys'][2] }}"
-      - "Threshold: 2 of 3 keys required to unseal after reboot."
-      - "The root token will be REVOKED automatically after configuration."
-      - "======================================================================"
+- name: Display bootstrap credentials to operator terminal only
+  ansible.builtin.shell: |
+    if [ -w /dev/tty ]; then
+      cat << 'EOF' > /dev/tty
+    ======================================================================
+    CRITICAL: OPENBAO BOOTSTRAP CREDENTIALS - SAVE THESE OFFLINE NOW
+    ======================================================================
+    Root Token: {{ openbao_init_result.json.root_token }}
+    Unseal Key 1: {{ openbao_init_result.json['keys'][0] }}
+    Unseal Key 2: {{ openbao_init_result.json['keys'][1] }}
+    Unseal Key 3: {{ openbao_init_result.json['keys'][2] }}
+    Threshold: 2 of 3 keys required to unseal after reboot.
+    The root token will be REVOKED automatically after configuration.
+    ======================================================================
+    EOF
+    fi
+    {% if openbao_credentials_file is defined and openbao_credentials_file %}
+    cat << 'EOF' > "{{ openbao_credentials_file }}"
+    Root Token: {{ openbao_init_result.json.root_token }}
+    Unseal Key 1: {{ openbao_init_result.json['keys'][0] }}
+    Unseal Key 2: {{ openbao_init_result.json['keys'][1] }}
+    Unseal Key 3: {{ openbao_init_result.json['keys'][2] }}
+    EOF
+    chmod 0600 "{{ openbao_credentials_file }}"
+    {% endif %}
+  delegate_to: localhost
+  no_log: true
+  changed_when: false
   when: openbao_init_result is defined and openbao_init_result.json is defined and openbao_init_result.json.root_token is defined
 
 - name: Set facts for root token and unseal keys in memory

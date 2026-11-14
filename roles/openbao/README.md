@@ -8,8 +8,8 @@ This role deploys OpenBao for production secret storage with Raft backend and au
 - **Initialization & Unsealing:**
   - Initialized with **3 key shares and a threshold of 2**.
   - Unseal keys and root token are **never written to disk** on the server.
-  - Printed once to the operator terminal at initial bootstrap with a clear "save these offline now" notice (`no_log: true` prevents recording in logs).
-  - Bootstrap automatically unseals with 2 keys, applies policies, configures AppRole and OIDC, and then **revokes the root token**.
+  - Printed once directly to the operator's controlling terminal (`/dev/tty`) at initial bootstrap with a clear "save these offline now" notice (`no_log: true` prevents recording in logs). Because credentials are sent directly to the operator's terminal device `/dev/tty` rather than stdout or stderr, they are never captured into playbook log files, pipes, or CI artifacts. Operators must save these credentials offline immediately before closing the terminal.
+  - Bootstrap automatically unseals with 2 keys, applies policies, configures AppRole and OIDC, and then **revokes the root token**. Later runs operate without the root token, authenticating via AppRole or the OIDC admin role.
   - **Operator Unseal Handler:** Auto-unseal is out of scope. After a server reboot or service restart, OpenBao enters sealed mode. An Ansible handler notifies the operator and waits for unseal with 2 key shares before continuing.
 - **Audit Logging:** Configured via `audit "file" "stdout"` in `/etc/openbao/openbao.hcl`.
 - **AppRole Authentication (`loamz-data`):**

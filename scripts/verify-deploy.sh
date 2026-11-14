@@ -12,6 +12,7 @@ REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 CONTAINER_NAME="loamz-test-host"
 KEYCLOAK_CONTAINER="keycloak"
 ANSIBLE_LOG="/tmp/ansible-deploy-verify-$$.log"
+OPENBAO_CREDS="/tmp/openbao-creds-$$.txt"
 AGENT_BUNDLE="${REPO_DIR}/artifacts/loamz-agent-x86_64.tar.gz"
 
 echo "======================================================================"
@@ -28,7 +29,7 @@ cleanup() {
   echo "=== Teardown & Cleanup ==="
   echo "Removing test container and dependencies..."
   docker rm -f "${CONTAINER_NAME}" "${KEYCLOAK_CONTAINER}" 2>/dev/null || true
-  rm -f "${ANSIBLE_LOG}" 2>/dev/null || true
+  rm -f "${ANSIBLE_LOG}" "${OPENBAO_CREDS}" 2>/dev/null || true
   echo "Cleanup complete."
 }
 trap cleanup EXIT
@@ -99,7 +100,7 @@ echo "  - openbao_skip_pause=true: Non-interactive unseal handler execution"
 echo ""
 
 (cd "${REPO_DIR}" && ansible-playbook -i inventory.test.ini site.yml \
-  -e "openbao_disable_mlock=true caddy_tls_internal=true dev=true openbao_skip_pause=true" \
+  -e "openbao_disable_mlock=true caddy_tls_internal=true dev=true openbao_skip_pause=true openbao_credentials_file=${OPENBAO_CREDS}" \
   2>&1 | tee "${ANSIBLE_LOG}")
 
 # Verify Ansible execution status
@@ -109,11 +110,18 @@ if grep -q "failed=[1-9]" "${ANSIBLE_LOG}" || grep -q "unreachable=[1-9]" "${ANS
 fi
 echo "✓ Ansible site.yml completed successfully with 0 failures."
 
-# Parse bootstrap credentials from Ansible log
-KEY1=$(grep -oP 'Unseal Key 1: \K[0-9a-f]+' "${ANSIBLE_LOG}" | head -n 1 || true)
-KEY2=$(grep -oP 'Unseal Key 2: \K[0-9a-f]+' "${ANSIBLE_LOG}" | head -n 1 || true)
-KEY3=$(grep -oP 'Unseal Key 3: \K[0-9a-f]+' "${ANSIBLE_LOG}" | head -n 1 || true)
-BOOTSTRAP_ROOT_TOKEN=$(grep -oP 'Root Token: \K\S+' "${ANSIBLE_LOG}" | tr -d '", ' | head -n 1 || true)
+# Verify credentials did not leak into ANSIBLE_LOG
+if grep -q "CRITICAL: OPENBAO BOOTSTRAP CREDENTIALS" "${ANSIBLE_LOG}"; then
+  echo "Error: Bootstrap credentials leaked into Ansible log!" >&2
+  exit 1
+fi
+echo "✓ Verified OpenBao bootstrap credentials were NOT logged to standard log output."
+
+# Parse bootstrap credentials from test credentials file
+KEY1=$(grep -oP 'Unseal Key 1: \K[0-9a-f]+' "${OPENBAO_CREDS}" | head -n 1 || true)
+KEY2=$(grep -oP 'Unseal Key 2: \K[0-9a-f]+' "${OPENBAO_CREDS}" | head -n 1 || true)
+KEY3=$(grep -oP 'Unseal Key 3: \K[0-9a-f]+' "${OPENBAO_CREDS}" | head -n 1 || true)
+BOOTSTRAP_ROOT_TOKEN=$(grep -oP 'Root Token: \K\S+' "${OPENBAO_CREDS}" | tr -d '", ' | head -n 1 || true)
 
 echo "Extracted OpenBao bootstrap credentials:"
 echo "  Key 1:      ${KEY1:0:16}..."
