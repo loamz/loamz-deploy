@@ -1,0 +1,15 @@
+---
+# The upstream MLflow server behind the Loamz Data gateway. Only Loamz Data reaches it (loopback); people and programs use the gateway.
+loamz_mlflow_enabled: true
+loamz_mlflow_version: "3.18.0"
+loamz_mlflow_port: 5000
+loamz_mlflow_user: mlflow
+loamz_mlflow_group: mlflow
+loamz_mlflow_venv: /opt/mlflow
+loamz_mlflow_config_dir: /etc/mlflow
+loamz_mlflow_data_dir: /var/lib/mlflow
+# Over the local socket as the mlflow system user (peer authentication): no password.
+loamz_mlflow_database_url: "postgresql://mlflow@/mlflow?host=/var/run/postgresql"
+# Deleted runs and experiments are removed for good by `mlflow gc` once they have been deleted this long (an MLflow age: 30d, 12h).
+loamz_mlflow_gc_older_than: 30d
+loamz_mlflow_gc_calendar: "Sun *-*-* 03:30:00"

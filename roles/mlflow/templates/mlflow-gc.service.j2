@@ -1,0 +1,18 @@
+[Unit]
+Description=Remove runs and experiments deleted more than {{ loamz_mlflow_gc_older_than }} ago (mlflow gc)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User={{ loamz_mlflow_user }}
+Group={{ loamz_mlflow_group }}
+WorkingDirectory={{ loamz_mlflow_data_dir }}
+EnvironmentFile={{ loamz_mlflow_config_dir }}/settings.env
+# Removes metadata only: the files of a run are the gateway's, which removes them when the run is deleted.
+ExecStart={{ loamz_mlflow_venv }}/bin/mlflow gc --backend-store-uri ${MLFLOW_BACKEND_STORE_URI} --tracking-uri ${MLFLOW_BACKEND_STORE_URI} --older-than {{ loamz_mlflow_gc_older_than }}
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal

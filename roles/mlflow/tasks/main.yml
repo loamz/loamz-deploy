@@ -1,0 +1,109 @@
+# MLflow 3.18 for the Loamz Data gateway: loopback only, its own Postgres database (no password), no artifact bucket keys. Skipped unless
+# `loamz_mlflow_enabled` is true. It runs before the data role, which is given its address (LOAMZ_DATA_MLFLOW_URL).
+- block:
+    - name: MLflow system group
+      ansible.builtin.group:
+        name: "{{ loamz_mlflow_group }}"
+        system: true
+
+    - name: MLflow system user
+      ansible.builtin.user:
+        name: "{{ loamz_mlflow_user }}"
+        group: "{{ loamz_mlflow_group }}"
+        system: true
+        shell: /usr/sbin/nologin
+        home: "{{ loamz_mlflow_data_dir }}"
+        create_home: false
+
+    - name: Directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: "{{ loamz_mlflow_config_dir }}", owner: root, group: "{{ loamz_mlflow_group }}", mode: "0750" }
+        - { path: "{{ loamz_mlflow_data_dir }}", owner: "{{ loamz_mlflow_user }}", group: "{{ loamz_mlflow_group }}", mode: "0750" }
+        # The artifact root MLflow insists on having: owned by root, so nothing can ever be written there.
+        - { path: "{{ loamz_mlflow_data_dir }}/unused-artifacts", owner: root, group: root, mode: "0555" }
+
+    - name: Tools to install Python programs
+      ansible.builtin.apt:
+        name: [python3-venv, python3-pip]
+        state: present
+
+    - name: MLflow, pinned, in its own environment
+      ansible.builtin.pip:
+        name: ["mlflow=={{ loamz_mlflow_version }}", psycopg2-binary]
+        virtualenv: "{{ loamz_mlflow_venv }}"
+        virtualenv_command: python3 -m venv
+      notify: Restart mlflow
+
+    # No password: the mlflow system user signs in to its own database over the local socket (Ubuntu's default "peer" rule), so
+    # nothing secret is kept or put in a command line.
+    - name: MLflow database user (it owns its own database and nothing else)
+      become_user: postgres
+      community.postgresql.postgresql_user:
+        name: mlflow
+
+    - name: MLflow database
+      become_user: postgres
+      community.postgresql.postgresql_db:
+        name: mlflow
+        owner: mlflow
+
+    - name: Settings environment file
+      ansible.builtin.template:
+        src: settings.env.j2
+        dest: "{{ loamz_mlflow_config_dir }}/settings.env"
+        owner: root
+        group: "{{ loamz_mlflow_group }}"
+        mode: "0640"
+      notify: Restart mlflow
+
+    - name: Service and garbage-collection units
+      ansible.builtin.template:
+        src: "{{ item.src }}"
+        dest: "/etc/systemd/system/{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - { src: mlflow.service.j2, dest: mlflow.service }
+        - { src: mlflow-gc.service.j2, dest: mlflow-gc.service }
+        - { src: mlflow-gc.timer.j2, dest: mlflow-gc.timer }
+      notify: Restart mlflow
+
+    - name: Service running and enabled
+      ansible.builtin.systemd:
+        name: mlflow
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    - name: Garbage-collection timer on
+      ansible.builtin.systemd:
+        name: mlflow-gc.timer
+        state: started
+        enabled: true
+        daemon_reload: true
+      when: ansible_virtualization_type | default('') not in ['docker', 'container']
+      ignore_errors: true
+
+    - name: Wait for MLflow
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ loamz_mlflow_port }}/version"
+        status_code: 200
+      register: mlflow_version
+      until: mlflow_version.status == 200
+      retries: 30
+      delay: 2
+
+    # Only the loopback listener may exist: a listener on any other address is a mistake.
+    - name: MLflow listens on loopback only
+      ansible.builtin.shell: "ss -Htln 'sport = :{{ loamz_mlflow_port }}' | awk '{print $4}' | grep -v '^127.0.0.1:' || true"
+      register: mlflow_listeners
+      changed_when: false
+      failed_when: mlflow_listeners.stdout | length > 0
+  when: loamz_mlflow_enabled | bool
