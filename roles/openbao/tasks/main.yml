@@ -35,6 +35,12 @@
     mode: "0755"
   when: openbao_download is not failed
 
+- name: Check if OpenBao is already running
+  ansible.builtin.command: systemctl is-active openbao
+  register: openbao_service_check
+  failed_when: false
+  changed_when: false
+
 - name: OpenBao configuration file
   ansible.builtin.template:
     src: openbao.hcl.j2
@@ -42,7 +48,7 @@
     owner: openbao
     group: openbao
     mode: "0640"
-  notify: Restart openbao
+  notify: "{{ 'Restart openbao' if openbao_service_check.rc == 0 else [] }}"
 
 - name: OpenBao systemd service
   ansible.builtin.template:
@@ -51,7 +57,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart openbao
+  notify: "{{ 'Restart openbao' if openbao_service_check.rc == 0 else [] }}"
 
 - name: OpenBao service running
   ansible.builtin.systemd:
@@ -209,6 +215,11 @@
   register: loamz_data_secret_id_resp
   when: openbao_root_token | default('') | length > 0
   no_log: true
+
+- name: Ensure loamz-data system group exists
+  ansible.builtin.group:
+    name: loamz-data
+    system: true
 
 - name: Ensure server credentials directory
   ansible.builtin.file:

@@ -38,6 +38,12 @@
     - { file: openbao_secret_id, mode: "0640" }
   ignore_errors: true
 
+- name: Check if Loamz Data is already running
+  ansible.builtin.command: systemctl is-active loamz-data
+  register: loamz_data_service_check
+  failed_when: false
+  changed_when: false
+
 - name: Extract release tarball if available
   ansible.builtin.unarchive:
     src: "{{ loamz_data_tarball }}"
@@ -46,7 +52,7 @@
     group: root
     mode: "0755"
   when: loamz_data_tarball is defined
-  notify: Restart loamz-data
+  notify: "{{ 'Restart loamz-data' if loamz_data_service_check.rc == 0 else [] }}"
 
 - name: Ensure binary permissions
   ansible.builtin.file:
@@ -169,7 +175,7 @@
     owner: root
     group: "{{ loamz_data_group }}"
     mode: "0640"
-  notify: Restart loamz-data
+  notify: "{{ 'Restart loamz-data' if loamz_data_service_check.rc == 0 else [] }}"
 
 - name: Systemd service unit
   ansible.builtin.template:
@@ -178,7 +184,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart loamz-data
+  notify: "{{ 'Restart loamz-data' if loamz_data_service_check.rc == 0 else [] }}"
 
 - name: Service running and enabled
   ansible.builtin.systemd:

@@ -35,15 +35,21 @@ LOAMZ_DATA_WEB_DIR=/opt/loamz-data/web
 ## Verification Commands
 
 ```bash
-# 1. Health check
+# 1. Health check directly on server
 curl -fsS http://127.0.0.1:8020/healthz
 
-# 2. Readiness check
+# 2. Readiness check directly on server
 curl -fsS http://127.0.0.1:8020/readyz
 
-# 3. Scrape metrics with token
+# 3. Readiness check through Caddy HTTPS reverse-proxy
+curl -k -fsS https://data.loamz.com/readyz --resolve data.loamz.com:443:127.0.0.1
+
+# 4. Scrape metrics with token
 curl -fsS -H "Authorization: Bearer loamz-metrics-scrape-secret-32-chars" http://127.0.0.1:8020/metrics
 
-# 4. Service status
+# 5. Service status
 systemctl status loamz-data.service
+
+# 6. End-to-end deployment verification (container, Caddy, Keycloak, OpenBao, agent, SQL, backups)
+./scripts/verify-deploy.sh
 ```

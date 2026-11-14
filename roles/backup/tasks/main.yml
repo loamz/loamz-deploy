@@ -150,7 +150,7 @@
     dest: "{{ item.dest }}"
     owner: root
     group: root
-    mode: "0750"
+    mode: "0755"
   loop:
     - { src: loamz-data-backup-run.j2, dest: /usr/local/bin/loamz-data-backup-run }
     - { src: loamz-data-restore-check-run.j2, dest: /usr/local/bin/loamz-data-restore-check-run }

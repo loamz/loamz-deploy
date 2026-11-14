@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 set -e
-exec /usr/bin/docker run --rm --name keycloak --network host \
+exec /usr/bin/docker run --rm --name keycloak \
 {% if ansible_virtualization_type | default('') in ['docker', 'container'] %}
+  --network container:loamz-test-host \
   --env-file /tmp/loamz-keycloak/keycloak.env \
   -v /tmp/loamz-keycloak/import:/opt/keycloak/data/import:ro \
   -v /tmp/loamz-keycloak/themes/loamz:/opt/keycloak/themes/loamz:ro \
 {% else %}
+  --network host \
   --env-file /etc/keycloak/keycloak.env \
   -v /etc/keycloak/import:/opt/keycloak/data/import:ro \
   -v /etc/keycloak/themes/loamz:/opt/keycloak/themes/loamz:ro \
