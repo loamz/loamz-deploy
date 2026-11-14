@@ -115,3 +115,5 @@ curl -s -X POST http://127.0.0.1:8020/api/v1/orgs \
   -H "Content-Type: application/json" \
   -d '{"name": "Acme Corp"}' | jq .
 ```
+
+**Unattended runs:** the first run initializes OpenBao and shows its bootstrap credentials once, on the terminal of whoever runs the play. With no terminal (CI, cron) the play refuses to initialize unless `openbao_credentials_file` names a file to write them to (mode 0600, on the machine running Ansible; move it to offline storage). It never starts without a place for the keys, because the root token is revoked at the end and the keys could not be recovered.

@@ -91,6 +91,26 @@
   register: openbao_init_status
   ignore_errors: true
 
+- name: Is there a terminal to show the bootstrap credentials on?
+  ansible.builtin.shell: test -w /dev/tty
+  delegate_to: localhost
+  register: openbao_has_tty
+  changed_when: false
+  failed_when: false
+  when: openbao_init_status.json is defined and not openbao_init_status.json.initialized
+
+- name: Refuse to initialize OpenBao if its keys would be lost
+  ansible.builtin.fail:
+    msg: >-
+      OpenBao is not initialized, and there is nowhere to put its bootstrap credentials: no terminal is attached
+      and openbao_credentials_file is not set. The root token is revoked at the end of this play, so the unseal keys
+      would be lost and OpenBao could not be unsealed after a restart. Run the play from a terminal, or set
+      openbao_credentials_file to a path on the machine running Ansible (mode 0600) and move that file to offline storage.
+  when:
+    - openbao_init_status.json is defined and not openbao_init_status.json.initialized
+    - openbao_has_tty.rc | default(1) != 0
+    - openbao_credentials_file is not defined or not openbao_credentials_file
+
 - name: Initialize OpenBao if uninitialized (3 shares, threshold 2)
   ansible.builtin.uri:
     url: http://127.0.0.1:8200/v1/sys/init
