@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly mlflow gc
+
+[Timer]
+OnCalendar={{ loamz_mlflow_gc_calendar }}
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

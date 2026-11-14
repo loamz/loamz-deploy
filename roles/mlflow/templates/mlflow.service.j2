@@ -1,0 +1,35 @@
+[Unit]
+Description=MLflow (upstream of the Loamz Data gateway)
+After=network-online.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User={{ loamz_mlflow_user }}
+Group={{ loamz_mlflow_group }}
+WorkingDirectory={{ loamz_mlflow_data_dir }}
+EnvironmentFile={{ loamz_mlflow_config_dir }}/settings.env
+ExecStartPre={{ loamz_mlflow_venv }}/bin/mlflow db upgrade ${MLFLOW_BACKEND_STORE_URI}
+# Loopback only. Files of runs and traces go through the Loamz Data gateway, never through this server: no artifact proxy, and the
+# default artifact root is a folder this user cannot write to.
+ExecStart={{ loamz_mlflow_venv }}/bin/mlflow server \
+  --host 127.0.0.1 --port {{ loamz_mlflow_port }} \
+  --allowed-hosts 127.0.0.1:{{ loamz_mlflow_port }},localhost:{{ loamz_mlflow_port }} \
+  --no-serve-artifacts \
+  --default-artifact-root {{ loamz_mlflow_data_dir }}/unused-artifacts
+Restart=on-failure
+RestartSec=3
+MemoryHigh=1G
+MemoryMax=1500M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+# Nothing but this machine may be talked to (the database and Loamz Data are both on it).
+IPAddressDeny=any
+IPAddressAllow=localhost
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

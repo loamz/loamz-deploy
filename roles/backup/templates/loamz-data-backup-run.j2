@@ -11,4 +11,10 @@ mkdir -p "$BACKUP_DIR"
 POSTGRES_DATA_URL="{{ loamz_postgres_data_url | default('postgres://postgres@%2Fvar%2Frun%2Fpostgresql/data') }}"
 POSTGRES_KEYCLOAK_URL="{{ loamz_postgres_keycloak_url | default('postgres://postgres@%2Fvar%2Frun%2Fpostgresql/keycloak') }}"
 
-/usr/local/bin/loamz-data-backup "$BACKUP_DIR" "$POSTGRES_DATA_URL" "$POSTGRES_KEYCLOAK_URL"
+URLS=("$POSTGRES_DATA_URL" "$POSTGRES_KEYCLOAK_URL")
+{% if loamz_mlflow_enabled | default(false) | bool %}
+# MLflow's own database: experiments, runs, models and prompts. (Its files are in the data bucket, which has its own copy.)
+URLS+=("{{ loamz_postgres_mlflow_url | default('postgres://postgres@%2Fvar%2Frun%2Fpostgresql/mlflow') }}")
+{% endif %}
+
+/usr/local/bin/loamz-data-backup "$BACKUP_DIR" "${URLS[@]}"

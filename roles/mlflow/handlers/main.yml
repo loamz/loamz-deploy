@@ -1,0 +1,6 @@
+---
+- name: Restart mlflow
+  ansible.builtin.systemd:
+    name: mlflow
+    state: restarted
+    daemon_reload: true
