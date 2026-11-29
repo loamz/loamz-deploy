@@ -204,3 +204,37 @@ a,
 .pf-v5-c-input-group {
   gap: 0.5rem;
 }
+
+/* Setting up two-step sign-in: one short screen. Keycloak's list of apps, its banner and its repeated instructions are left out; the page's own
+   structure is untouched, so an upgrade keeps working. */
+.pf-v5-c-login__main-body:has(#kc-totp-settings-form) > .pf-v5-c-alert.pf-m-warning,
+#kc-totp-settings > li:first-child,
+#kc-totp-settings > li:last-child,
+#kc-totp-settings-form .pf-v5-c-form__group:has(#userLabel):not(:has(.pf-v5-c-form__label-required)) {
+  display: none;
+}
+ol#kc-totp-settings {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  color: var(--lz-muted);
+  font-size: 0.875rem;
+}
+#kc-totp-settings .kc-qr-code {
+  gap: 0.5rem;
+}
+#kc-totp-secret-qr-code {
+  width: 10.5rem;
+  height: 10.5rem;
+  border: 1px solid var(--lz-border);
+  border-radius: 12px;
+  box-shadow: none;
+  background: #fff;
+}
+#kc-totp-secret-key {
+  color: var(--lz-fg);
+  word-break: break-all;
+}
+#kc-totp-settings-form {
+  gap: 0.75rem;
+}
