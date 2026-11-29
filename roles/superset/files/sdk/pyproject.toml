@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "loamz"
+version = "0.1.0"
+description = "Python client and CLI for Loamz Data"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+    "httpx>=0.25",
+]
+
+[project.optional-dependencies]
+arrow = [
+    "pyarrow",
+]
+pandas = [
+    "pandas",
+]
+duckdb = [
+    "duckdb>=2",
+]
+sqlalchemy = [
+    "sqlalchemy>=1.4",
+]
+notebook = [
+    "ipython",
+    "pandas",
+]
+all = [
+    "pyarrow",
+    "pandas",
+    "duckdb>=2",
+    "ipython",
+]
+
+[project.scripts]
+loamz = "loamz.cli:main"
+git-credential-loamz = "loamz.git_credential:main"
+
+[project.entry-points."sqlalchemy.dialects"]
+loamz = "loamz.sqlalchemy.dialect:LoamzDialect"
+
+[project.entry-points."superset.db_engine_specs"]
+loamz = "loamz.sqlalchemy.superset:LoamzEngineSpec"
+
+[project.entry-points."mlflow.request_auth_provider"]
+loamz = "loamz.mlflow_auth:LoamzAuthProvider"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]

@@ -35,7 +35,7 @@
 
     - name: MLflow, pinned, in its own environment
       ansible.builtin.pip:
-        name: ["mlflow=={{ loamz_mlflow_version }}", psycopg2-binary]
+        name: ["mlflow[auth]=={{ loamz_mlflow_version }}", psycopg2-binary]
         virtualenv: "{{ loamz_mlflow_venv }}"
         virtualenv_command: python3 -m venv
       notify: Restart mlflow
@@ -52,6 +52,48 @@
       community.postgresql.postgresql_db:
         name: mlflow
         owner: mlflow
+
+    - name: MLflow access-control database (the same database user, its own database)
+      become_user: postgres
+      community.postgresql.postgresql_db:
+        name: mlflow_auth
+        owner: mlflow
+
+    - name: Plugin folder
+      ansible.builtin.file:
+        path: "{{ loamz_mlflow_plugin_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: The identity plugin (from deploy/mlflow/loamz_auth.py of Loamz Data)
+      ansible.builtin.copy:
+        src: loamz_auth.py
+        dest: "{{ loamz_mlflow_plugin_dir }}/loamz_auth.py"
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart mlflow
+
+    - name: Access-control settings
+      ansible.builtin.template:
+        src: auth.ini.j2
+        dest: "{{ loamz_mlflow_config_dir }}/auth.ini"
+        owner: root
+        group: "{{ loamz_mlflow_group }}"
+        mode: "0640"
+      notify: Restart mlflow
+
+    - name: The door's key (only this service reads it; the Data server reads the same value from OpenBao)
+      ansible.builtin.copy:
+        content: "{{ loamz_mlflow_door_key }}"
+        dest: "{{ loamz_mlflow_config_dir }}/door.key"
+        owner: root
+        group: "{{ loamz_mlflow_group }}"
+        mode: "0640"
+      no_log: true
+      notify: Restart mlflow
 
     - name: Settings environment file
       ansible.builtin.template:
@@ -93,7 +135,7 @@
 
     - name: Wait for MLflow
       ansible.builtin.uri:
-        url: "http://127.0.0.1:{{ loamz_mlflow_port }}/version"
+        url: "http://127.0.0.1:{{ loamz_mlflow_port }}/mlflow-ui/health"
         status_code: 200
       register: mlflow_version
       until: mlflow_version.status == 200

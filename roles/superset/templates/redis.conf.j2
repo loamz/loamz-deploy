@@ -1,0 +1,8 @@
+bind 127.0.0.1
+protected-mode yes
+port {{ loamz_superset_redis_port }}
+aclfile {{ loamz_superset_redis_config_dir }}/redis.acl
+save ""
+appendonly no
+maxmemory 128mb
+maxmemory-policy noeviction

@@ -156,6 +156,10 @@
     - path: metrics
       data:
         token: "{{ loamz_data_metrics_token }}"
+    - path: mlflow
+      data:
+        door_key: "{{ loamz_mlflow_door_key | default('loamz-mlflow-door-key-32-characters-minimum') }}"
+        kek: "{{ loamz_mlflow_kek | default('loamz-mlflow-kek-dev-only-32-characters-minimum') }}"
     - path: dns
       data:
         token: "{{ loamz_dns_token }}"

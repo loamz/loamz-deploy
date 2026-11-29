@@ -1,0 +1,8 @@
+# MLflow's access control, as Loamz runs it. Managed by Ansible - do not edit directly.
+[mlflow]
+# Nothing is allowed unless the Data server wrote a role or grant for it.
+default_permission = NO_PERMISSIONS
+database_uri = {{ loamz_mlflow_auth_database_url }}
+admin_username = loamz-data
+authorization_function = loamz_auth:authenticate
+grant_default_workspace_access = false

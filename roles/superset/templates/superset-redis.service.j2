@@ -1,0 +1,22 @@
+[Unit]
+Description=Redis for Superset UI state and rate limits
+Before=superset.service
+
+[Service]
+Type=simple
+User=redis
+Group=redis
+WorkingDirectory=/var/lib/redis
+ExecStart=/usr/bin/redis-server {{ loamz_superset_redis_config_dir }}/redis.conf
+Restart=on-failure
+RestartSec=2
+MemoryMax=192M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

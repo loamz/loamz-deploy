@@ -1,0 +1,185 @@
+---
+# Superset for Loamz Data dashboards: loopback only, its own Postgres database (no password), our security manager and SQL driver. Skipped
+# unless `loamz_superset_enabled` is true. It runs before the data role, which is given its address and key.
+- name: Install and configure Superset
+  when: loamz_superset_enabled | bool
+  block:
+    - name: Superset needs its keys and a Redis secret
+      ansible.builtin.assert:
+        that:
+          - loamz_superset_key is defined and loamz_superset_key | length >= 64
+          - loamz_superset_secret_key is defined and loamz_superset_secret_key | length >= 64
+          - loamz_superset_redis_password | default('') is match('^[a-fA-F0-9]{64}$')
+          - loamz_superset_redis_port | int > 0 and loamz_superset_redis_port | int <= 65535
+        fail_msg: "set the Superset keys and a separate 64-character hexadecimal Redis password"
+      no_log: true
+
+    - name: Superset system group
+      ansible.builtin.group:
+        name: "{{ loamz_superset_group }}"
+        system: true
+
+    - name: Superset system user
+      ansible.builtin.user:
+        name: "{{ loamz_superset_user }}"
+        group: "{{ loamz_superset_group }}"
+        system: true
+        shell: /usr/sbin/nologin
+        home: "{{ loamz_superset_home }}"
+        create_home: false
+
+    - name: Directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: "{{ loamz_superset_config_dir }}", owner: root, group: "{{ loamz_superset_group }}", mode: "0750" }
+        - { path: "{{ loamz_superset_home }}", owner: "{{ loamz_superset_user }}", group: "{{ loamz_superset_group }}", mode: "0750" }
+        - { path: "{{ loamz_superset_app_dir }}", owner: root, group: root, mode: "0755" }
+        - { path: "{{ loamz_superset_app_dir }}/extensions", owner: root, group: root, mode: "0755" }
+
+    - name: Configure Superset Redis
+      ansible.builtin.import_tasks: redis.yml
+
+    - name: Tools to install Python programs
+      ansible.builtin.apt:
+        name: ["{{ loamz_superset_python }}", "{{ loamz_superset_python }}-venv", python3-pip, libpq-dev]
+        state: present
+
+    - name: The built packages and their pins
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ loamz_superset_app_dir }}/"
+        owner: root
+        group: root
+        mode: "0644"
+      with_fileglob: ["{{ loamz_superset_dist }}/*.whl", "{{ loamz_superset_dist }}/pins.txt"]
+      register: superset_packages
+      notify: Restart superset
+
+    - name: Our extensions (SQL Lab's compute picker), built with the packages
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ loamz_superset_app_dir }}/extensions/"
+        owner: root
+        group: root
+        mode: "0644"
+      with_fileglob: ["{{ loamz_superset_dist }}/../extensions/*.supx"]
+      notify: Restart superset
+
+    - name: The packages were there to copy
+      ansible.builtin.assert:
+        that: superset_packages.results | default([]) | length >= 3
+        fail_msg: "no Superset packages in {{ loamz_superset_dist }}: run scripts/build-superset.sh in loamz-data first"
+
+    - name: Our security manager, config and SQL driver (from deploy/superset and sdk of Loamz Data)
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ loamz_superset_app_dir }}/"
+        owner: root
+        group: root
+        mode: "0644"
+        directory_mode: "0755"
+      loop: [loamz_superset, superset_config.py, superset-dashboards.py, sdk]
+      notify: Restart superset
+
+    - name: Superset, pinned, in its own environment
+      ansible.builtin.shell: >-
+        test -x {{ loamz_superset_venv }}/bin/python || {{ loamz_superset_python }} -m venv {{ loamz_superset_venv }};
+        {{ loamz_superset_venv }}/bin/pip install --constraint {{ loamz_superset_app_dir }}/pins.txt
+        {{ loamz_superset_app_dir }}/*.whl psycopg2-binary gunicorn rich cachetools redis httpx
+      register: superset_install
+      changed_when: "'Successfully installed' in superset_install.stdout"
+      notify: Restart superset
+
+    - name: The loamz:// SQL driver
+      ansible.builtin.pip:
+        name: "{{ loamz_superset_app_dir }}/sdk"
+        virtualenv: "{{ loamz_superset_venv }}"
+        state: forcereinstall
+        extra_args: "--no-deps"
+      changed_when: false
+
+    - name: Superset database user (it owns its own database and nothing else)
+      become: true
+      become_user: postgres
+      community.postgresql.postgresql_user:
+        name: superset
+
+    - name: Superset database
+      become: true
+      become_user: postgres
+      community.postgresql.postgresql_db:
+        name: superset
+        owner: superset
+
+    - name: The door key, readable by Superset only
+      ansible.builtin.copy:
+        dest: "{{ loamz_superset_config_dir }}/door.key"
+        content: "{{ loamz_superset_key }}"
+        owner: root
+        group: "{{ loamz_superset_group }}"
+        mode: "0640"
+      no_log: true
+      notify: Restart superset
+
+    - name: Settings environment file (the secret key is in it)
+      ansible.builtin.template:
+        src: settings.env.j2
+        dest: "{{ loamz_superset_config_dir }}/settings.env"
+        owner: root
+        group: "{{ loamz_superset_group }}"
+        mode: "0640"
+      no_log: true
+      notify: Restart superset
+
+    - name: The database and roles are made or brought up to date
+      become: true
+      become_user: "{{ loamz_superset_user }}"
+      ansible.builtin.shell: |
+        set -ea
+        . {{ (loamz_superset_config_dir ~ '/settings.env') | quote }}
+        set +a
+        {{ (loamz_superset_venv ~ '/bin/superset') | quote }} db upgrade
+        {{ (loamz_superset_venv ~ '/bin/superset') | quote }} init
+      args:
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Service unit
+      ansible.builtin.template:
+        src: superset.service.j2
+        dest: /etc/systemd/system/superset.service
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart superset
+
+    - name: Service running and enabled
+      ansible.builtin.systemd:
+        name: superset
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    - name: Apply Superset and Redis changes before probing health
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait for Superset
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ loamz_superset_port }}/superset-ui/health"
+        status_code: 200
+      register: superset_health
+      until: superset_health.status | default(0) == 200
+      retries: 40
+      delay: 3
+
+    # Only the loopback listener may exist: a listener on any other address is a mistake.
+    - name: Superset listens on loopback only
+      ansible.builtin.shell: "ss -Htln 'sport = :{{ loamz_superset_port }}' | awk '{print $4}' | grep -v '^127.0.0.1:' || true"
+      register: superset_listeners
+      changed_when: false
+      failed_when: superset_listeners.stdout | length > 0

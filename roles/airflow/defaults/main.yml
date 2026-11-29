@@ -1,0 +1,20 @@
+---
+# Apache Airflow for pipelines (Loamz Data proposal 0014). Only Loamz Data reaches it (loopback): its pages and API are served through the Data
+# server's door at /airflow-ui/ on each workspace's own address, and its steps ask the Data server what to run.
+loamz_airflow_enabled: true
+loamz_airflow_version: "3.4.0"
+loamz_airflow_python: python3.12
+loamz_airflow_port: 8095
+loamz_airflow_user: airflow
+loamz_airflow_group: airflow
+loamz_airflow_venv: /opt/airflow
+loamz_airflow_home: /var/lib/airflow
+loamz_airflow_config_dir: /etc/airflow
+loamz_airflow_plugin_dir: /opt/airflow-plugin
+# Where the Data server writes the Dag files (it owns the folder; Airflow only reads it).
+loamz_airflow_dags_dir: /var/lib/airflow/dags
+loamz_airflow_database_url: "postgresql+psycopg2://airflow@/airflow?host=/var/run/postgresql"
+# Two keys, no defaults: set `loamz_airflow_key` and `loamz_airflow_step_key` (at least 64 random characters each) in group_vars/secrets.yml.
+# `loamz_airflow_key` signs people's session (Airflow's [api_auth] jwt_secret); `loamz_airflow_step_key` is what the step operator asks with.
+loamz_data_airflow_key_ref: "loamz-data/airflow#key"
+loamz_data_airflow_step_key_ref: "loamz-data/airflow#step_key"

@@ -1,0 +1,22 @@
+---
+# Apache Superset for dashboards (Loamz Data proposal 0019). Only Loamz Data reaches it (loopback): its pages and API are served through the
+# Data server's door at /superset-ui/ on each workspace's own address, and every query is asked of the Data server as the viewer.
+loamz_superset_enabled: true
+# 7.0 is not on PyPI yet: build it first (`scripts/build-superset.sh` in loamz-data); the role copies the wheels and pins from this folder here.
+loamz_superset_dist: "{{ lookup('env', 'HOME') }}/.cache/loamz/superset-build/dist"
+loamz_superset_python: python3.12
+loamz_superset_port: 8097
+loamz_superset_redis_port: 6389
+loamz_superset_redis_config_dir: /etc/loamz-superset-redis
+loamz_superset_user: superset
+loamz_superset_group: superset
+loamz_superset_venv: /opt/superset
+loamz_superset_home: /var/lib/superset
+loamz_superset_config_dir: /etc/superset
+loamz_superset_app_dir: /opt/superset-loamz
+loamz_superset_database_url: "postgresql+psycopg2://superset@/superset?host=/var/run/postgresql"
+# Secrets: no defaults, set these in group_vars/secrets.yml (at least 64 random characters each).
+# loamz_superset_key: signs people's identity (shared with the Data server through OpenBao).
+# loamz_superset_secret_key: Superset's own SECRET_KEY.
+# loamz_superset_redis_password: a separate 64-character hex secret.
+loamz_data_superset_key_ref: "loamz-data/superset#key"

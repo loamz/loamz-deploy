@@ -304,10 +304,58 @@
     - path: metrics
       data:
         token: "{{ loamz_data_metrics_token | default('loamz-metrics-scrape-secret-32-chars') }}"
+    - path: mlflow
+      data:
+        door_key: "{{ loamz_mlflow_door_key | default('loamz-mlflow-door-key-32-characters-minimum') }}"
+        kek: "{{ loamz_mlflow_kek | default('loamz-mlflow-kek-dev-only-32-characters-minimum') }}"
     - path: dns
       data:
         token: "{{ loamz_dns_token | default('placeholder-dns-token') }}"
   when: openbao_root_token | default('') | length > 0
+  no_log: true
+
+- name: The keys of Airflow
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8200/v1/secret/data/loamz-data/airflow"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      data:
+        key: "{{ loamz_airflow_key }}"
+        step_key: "{{ loamz_airflow_step_key }}"
+    status_code: [200, 204]
+  when: openbao_root_token | default('') | length > 0 and loamz_airflow_enabled | default(false) | bool
+  no_log: true
+
+- name: The key Superset trusts the Data server's signature with
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8200/v1/secret/data/loamz-data/superset"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      data:
+        key: "{{ loamz_superset_key }}"
+    status_code: [200, 204]
+  when: openbao_root_token | default('') | length > 0 and loamz_superset_enabled | default(false) | bool
+  no_log: true
+
+- name: The mail server of Loamz Data (TLS only)
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8200/v1/secret/data/loamz-data/smtp"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ openbao_root_token }}"
+    body_format: json
+    body:
+      data:
+        url: >-
+          {{ 'smtps' if smtp_port | string == '465' else 'smtp' }}://{{ smtp_user | urlencode | replace('/', '%2F') }}:{{ smtp_password | urlencode | replace('/', '%2F') }}@{{ smtp_host }}:{{ smtp_port }}{{ '' if smtp_port | string == '465' else '?tls=required' }}
+    status_code: [200, 204]
+  when: openbao_root_token | default('') | length > 0 and smtp_host | default('') | length > 0
   no_log: true
 
 # Step 5: Enable OIDC auth method against Keycloak

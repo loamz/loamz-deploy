@@ -1,0 +1,126 @@
+# Airflow 3.4 for Loamz Data pipelines: loopback only, its own Postgres database (no password), our access manager and step operator. Skipped
+# unless `loamz_airflow_enabled` is true. It runs before the data role, which is given its address and keys.
+- block:
+    - name: Airflow needs its two keys
+      ansible.builtin.assert:
+        that:
+          - loamz_airflow_key is defined and loamz_airflow_key | length >= 64
+          - loamz_airflow_step_key is defined and loamz_airflow_step_key | length >= 64
+        fail_msg: "set loamz_airflow_key and loamz_airflow_step_key (64 random characters or more) in group_vars/secrets.yml"
+      no_log: true
+
+    - name: Airflow system group
+      ansible.builtin.group:
+        name: "{{ loamz_airflow_group }}"
+        system: true
+
+    - name: Airflow system user
+      ansible.builtin.user:
+        name: "{{ loamz_airflow_user }}"
+        group: "{{ loamz_airflow_group }}"
+        system: true
+        shell: /usr/sbin/nologin
+        home: "{{ loamz_airflow_home }}"
+        create_home: false
+
+    - name: Directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: "{{ loamz_airflow_config_dir }}", owner: root, group: "{{ loamz_airflow_group }}", mode: "0750" }
+        - { path: "{{ loamz_airflow_home }}", owner: "{{ loamz_airflow_user }}", group: "{{ loamz_airflow_group }}", mode: "0750" }
+        # The Data server writes the files here and Airflow reads them: the folder is the Data server's, the group may read.
+        - { path: "{{ loamz_airflow_dags_dir }}", owner: "{{ loamz_data_user | default('loamz-data') }}", group: "{{ loamz_airflow_group }}", mode: "2750" }
+        - { path: "{{ loamz_airflow_plugin_dir }}", owner: root, group: root, mode: "0755" }
+
+    - name: Tools to install Python programs
+      ansible.builtin.apt:
+        name: ["{{ loamz_airflow_python }}", "{{ loamz_airflow_python }}-venv", python3-pip, libpq-dev]
+        state: present
+
+    # The release's own constraints file keeps every dependency at the version Airflow was tested with.
+    - name: Airflow, pinned with its constraints, in its own environment
+      ansible.builtin.pip:
+        name: ["apache-airflow=={{ loamz_airflow_version }}", psycopg2-binary]
+        extra_args: "--constraint https://raw.githubusercontent.com/apache/airflow/constraints-{{ loamz_airflow_version }}/constraints-3.12.txt"
+        virtualenv: "{{ loamz_airflow_venv }}"
+        virtualenv_command: "{{ loamz_airflow_python }} -m venv"
+      notify: Restart airflow
+
+    - name: Airflow database user (it owns its own database and nothing else)
+      become_user: postgres
+      community.postgresql.postgresql_user:
+        name: airflow
+
+    - name: Airflow database
+      become_user: postgres
+      community.postgresql.postgresql_db:
+        name: airflow
+        owner: airflow
+
+    - name: Our access manager and step operator (from deploy/airflow of Loamz Data)
+      ansible.builtin.copy:
+        src: loamz_airflow
+        dest: "{{ loamz_airflow_plugin_dir }}/"
+        owner: root
+        group: root
+        mode: "0644"
+        directory_mode: "0755"
+      notify: Restart airflow
+
+    - name: Settings environment file (the two keys are in it)
+      ansible.builtin.template:
+        src: settings.env.j2
+        dest: "{{ loamz_airflow_config_dir }}/settings.env"
+        owner: root
+        group: "{{ loamz_airflow_group }}"
+        mode: "0640"
+      no_log: true
+      notify: Restart airflow
+
+    - name: The database is made or brought up to date
+      become_user: "{{ loamz_airflow_user }}"
+      ansible.builtin.command: "{{ loamz_airflow_venv }}/bin/airflow db migrate"
+      environment:
+        AIRFLOW_HOME: "{{ loamz_airflow_home }}"
+        AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: "{{ loamz_airflow_database_url }}"
+      changed_when: false
+
+    - name: Service units
+      ansible.builtin.template:
+        src: "airflow-{{ item }}.service.j2"
+        dest: "/etc/systemd/system/airflow-{{ item }}.service"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: [api, scheduler, dag-processor, triggerer]
+      notify: Restart airflow
+
+    - name: Services running and enabled
+      ansible.builtin.systemd:
+        name: "airflow-{{ item }}"
+        state: started
+        enabled: true
+        daemon_reload: true
+      loop: [api, scheduler, dag-processor, triggerer]
+
+    - name: Wait for Airflow
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ loamz_airflow_port }}/airflow-ui/api/v2/monitor/health"
+        status_code: 200
+      register: airflow_health
+      until: airflow_health.status == 200
+      retries: 40
+      delay: 3
+
+    # Only the loopback listener may exist: a listener on any other address is a mistake.
+    - name: Airflow listens on loopback only
+      ansible.builtin.shell: "ss -Htln 'sport = :{{ loamz_airflow_port }}' | awk '{print $4}' | grep -v '^127.0.0.1:' || true"
+      register: airflow_listeners
+      changed_when: false
+      failed_when: airflow_listeners.stdout | length > 0
+  when: loamz_airflow_enabled | bool

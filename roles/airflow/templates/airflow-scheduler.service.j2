@@ -1,0 +1,29 @@
+[Unit]
+Description=Airflow scheduler (pipelines of Loamz Data)
+After=network-online.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User={{ loamz_airflow_user }}
+Group={{ loamz_airflow_group }}
+WorkingDirectory={{ loamz_airflow_home }}
+EnvironmentFile={{ loamz_airflow_config_dir }}/settings.env
+ExecStart={{ loamz_airflow_venv }}/bin/airflow scheduler
+Restart=on-failure
+RestartSec=3
+MemoryHigh=1500M
+MemoryMax=2G
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths={{ loamz_airflow_home }}
+# Nothing but this machine may be talked to (the database and Loamz Data are both on it).
+IPAddressDeny=any
+IPAddressAllow=localhost
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -32,11 +32,14 @@ def main() -> int:
     ap.add_argument("--secret-dir", default="")
     # The audience of the agents API; chat tokens must carry it too so the web app can call the agents server.
     ap.add_argument("--agents-audience", default="loamz-agents")
+    # "required": whoever signs in with a password must also give a one-time code, and is made to set one up at their next sign-in.
+    # "off": Keycloak's own browser flow. Sign-in through Google is not asked here: its second step is Google's.
+    ap.add_argument("--mfa", choices=("required", "off"), default="required")
     a = ap.parse_args()
     password = a.password or open(a.password_file).read().strip()
     changed: list[str] = []
 
-    def call(method, path, data=None, form=None, token=None, ok=(200, 201, 204, 409)):
+    def call(method, path, data=None, form=None, token=None, ok=(200, 201, 202, 204, 409)):
         headers = {}
         body = None
         if token:
@@ -114,6 +117,37 @@ def main() -> int:
         realm_now["loginTheme"] = "loamz"
         call("PUT", r, data=realm_now, token=tok)
         changed.append("Loamz sign-in theme")
+
+    # 4c. Two steps to sign in. A copy of the built-in browser flow (never the built-in one, which upgrades replace) in which the second
+    #     step is not "if the person has set one up" but always.
+    mfa_flow = "loamz browser"
+    _, realm_now = call("GET", r, token=tok)
+    if a.mfa == "required":
+        _, flows = call("GET", f"{r}/authentication/flows", token=tok)
+        if not any(f["alias"] == mfa_flow for f in flows or []):
+            call("POST", f"{r}/authentication/flows/browser/copy", data={"newName": mfa_flow}, token=tok)
+            changed.append("a browser sign-in flow of our own")
+        path = f"{r}/authentication/flows/{urllib.parse.quote(mfa_flow)}/executions"
+        _, steps = call("GET", path, token=tok)
+        start = next(i for i, s in enumerate(steps) if s.get("authenticationFlow") and s["displayName"].endswith("Conditional 2FA"))
+        level = steps[start]["level"]
+        inside = []
+        for step in steps[start + 1:]:
+            if step["level"] <= level:
+                break
+            inside.append(step)
+        # The subflow always runs; its conditions and other second factors are off; the one-time code is the step.
+        want = [(steps[start], "REQUIRED")] + [(s, "REQUIRED" if s.get("providerId") == "auth-otp-form" else "DISABLED") for s in inside]
+        for step, requirement in sorted(want, key=lambda w: w[1] != "DISABLED"):
+            if step["requirement"] != requirement:
+                call("PUT", path, data={**step, "requirement": requirement}, token=tok, ok=(200, 202, 204))
+                changed.append(f"sign-in step {step['displayName']}: {requirement.lower()}")
+    wanted_flow = mfa_flow if a.mfa == "required" else "browser"
+    _, realm_now = call("GET", r, token=tok)
+    if realm_now.get("browserFlow") != wanted_flow:
+        realm_now["browserFlow"] = wanted_flow
+        call("PUT", r, data=realm_now, token=tok)
+        changed.append(f"two-step sign-in {a.mfa}")
 
     # 5. The chat app's token also carries the agents API audience, so people can call the agents server with it.
     if clients:

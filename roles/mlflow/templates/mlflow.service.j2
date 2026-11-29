@@ -10,13 +10,16 @@ Group={{ loamz_mlflow_group }}
 WorkingDirectory={{ loamz_mlflow_data_dir }}
 EnvironmentFile={{ loamz_mlflow_config_dir }}/settings.env
 ExecStartPre={{ loamz_mlflow_venv }}/bin/mlflow db upgrade ${MLFLOW_BACKEND_STORE_URI}
-# Loopback only. Files of runs and traces go through the Loamz Data gateway, never through this server: no artifact proxy, and the
-# default artifact root is a folder this user cannot write to.
+# Loopback only, and only the Data server's door reaches it. Files of runs, traces and models go through the Loamz Data gateway (it authorizes every
+# file as the caller). MLflow proxies them (`mlflow-artifacts:/`) so no client ever writes to a folder of its own: the gateway answers those routes
+# and forwards none of this server's artifact routes.
+# Its own roles and workspaces; the page and the API both live under /mlflow-ui (the Data server's door answers for it).
 ExecStart={{ loamz_mlflow_venv }}/bin/mlflow server \
   --host 127.0.0.1 --port {{ loamz_mlflow_port }} \
+  --app-name basic-auth --enable-workspaces --static-prefix /mlflow-ui \
   --allowed-hosts 127.0.0.1:{{ loamz_mlflow_port }},localhost:{{ loamz_mlflow_port }} \
-  --no-serve-artifacts \
-  --default-artifact-root {{ loamz_mlflow_data_dir }}/unused-artifacts
+  --serve-artifacts \
+  --artifacts-destination {{ loamz_mlflow_data_dir }}/unused-artifacts
 Restart=on-failure
 RestartSec=3
 MemoryHigh=1G

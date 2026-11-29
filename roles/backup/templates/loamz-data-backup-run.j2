@@ -16,5 +16,13 @@ URLS=("$POSTGRES_DATA_URL" "$POSTGRES_KEYCLOAK_URL")
 # MLflow's own database: experiments, runs, models and prompts. (Its files are in the data bucket, which has its own copy.)
 URLS+=("{{ loamz_postgres_mlflow_url | default('postgres://postgres@%2Fvar%2Frun%2Fpostgresql/mlflow') }}")
 {% endif %}
+{% if loamz_airflow_enabled | default(false) | bool %}
+# Airflow's: pipeline run history.
+URLS+=("postgres://postgres@%2Fvar%2Frun%2Fpostgresql/airflow")
+{% endif %}
+{% if loamz_superset_enabled | default(false) | bool %}
+# Superset's: the dashboards and charts people made.
+URLS+=("postgres://postgres@%2Fvar%2Frun%2Fpostgresql/superset")
+{% endif %}
 
 /usr/local/bin/loamz-data-backup "$BACKUP_DIR" "${URLS[@]}"

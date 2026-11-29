@@ -22,6 +22,10 @@
 		}
 	}
 {% if (agents_enabled | default(false)) | bool %}
+	# The agent server's internal routes (erase, connector tokens) are for this machine, never for the public address.
+	handle /agents-api/api/v1/internal/* {
+		respond 404
+	}
 	# The agent server, same address as the app (no cross-site calls). Replies stream, so nothing is buffered.
 	handle_path /agents-api/* {
 		reverse_proxy 127.0.0.1:8000 {
@@ -101,6 +105,18 @@
 		}
 	}
 
+	# MLflow's own screens, framed by the console: the Data server is the door (it answers only to the person's cookie on this workspace's site)
+	handle /mlflow-ui/* {
+		reverse_proxy 127.0.0.1:{{ loamz_data_port | default(8020) }} {
+			flush_interval -1
+		}
+	}
+
+	# Superset's own screens (dashboards), framed by the console the same way: the Data server is the door
+	handle /superset-ui/* {
+		reverse_proxy 127.0.0.1:{{ loamz_data_port | default(8020) }}
+	}
+
 	# Health & readiness
 	handle /healthz {
 		reverse_proxy 127.0.0.1:{{ loamz_data_port | default(8020) }}
@@ -121,9 +137,11 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
-		X-Frame-Options DENY
 		Cross-Origin-Opener-Policy same-origin
 	}
+	# Nothing of this site may be framed by another site; MLflow's screens may be framed by the console (the same site), and say so themselves.
+	@not_mlflow not path /mlflow-ui/* /superset-ui/*
+	header @not_mlflow X-Frame-Options DENY
 
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"

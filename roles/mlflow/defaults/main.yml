@@ -11,5 +11,16 @@ loamz_mlflow_data_dir: /var/lib/mlflow
 # Over the local socket as the mlflow system user (peer authentication): no password.
 loamz_mlflow_database_url: "postgresql://mlflow@/mlflow?host=/var/run/postgresql"
 # Deleted runs and experiments are removed for good by `mlflow gc` once they have been deleted this long (an MLflow age: 30d, 12h).
+# MLflow with its own roles and workspaces (Loamz Data proposal 0013): it trusts one signed header from the Data server and nothing else.
+# The door key (at least 32 characters) is shared with the Data server through OpenBao; supply real values in group_vars.secrets.
+loamz_mlflow_door_key: loamz-mlflow-door-key-32-characters-minimum
+loamz_mlflow_admin_password: loamz-mlflow-admin-dev-password
+loamz_mlflow_flask_secret: loamz-mlflow-flask-dev-secret-key
+loamz_mlflow_auth_database_url: "postgresql://mlflow@/mlflow_auth?host=/var/run/postgresql"
+loamz_mlflow_plugin_dir: /opt/mlflow-plugin
+# The passphrase MLflow encrypts the AI gateway's provider keys with (Loamz Data proposal 0015): at least 32 characters, from OpenBao in production (supply a real value in group_vars.secrets).
+loamz_mlflow_kek: loamz-mlflow-kek-dev-only-32-characters-minimum
+loamz_mlflow_door_key_ref: "loamz-data/mlflow#door_key"
+# Deleted runs and experiments are removed for good by `mlflow gc` once they have been deleted this long (an MLflow age: 30d, 12h).
 loamz_mlflow_gc_older_than: 30d
 loamz_mlflow_gc_calendar: "Sun *-*-* 03:30:00"

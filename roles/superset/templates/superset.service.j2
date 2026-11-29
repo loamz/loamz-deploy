@@ -1,0 +1,30 @@
+[Unit]
+Description=Superset (dashboards of Loamz Data)
+After=network-online.target postgresql.service loamz-superset-redis.service
+Requires=loamz-superset-redis.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User={{ loamz_superset_user }}
+Group={{ loamz_superset_group }}
+WorkingDirectory={{ loamz_superset_home }}
+EnvironmentFile={{ loamz_superset_config_dir }}/settings.env
+ExecStart={{ loamz_superset_venv }}/bin/gunicorn --bind 127.0.0.1:{{ loamz_superset_port }} --workers 2 --worker-class gthread --threads 4 --timeout 115 "superset.app:create_app()"
+Restart=on-failure
+RestartSec=3
+MemoryHigh=800M
+MemoryMax=1G
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths={{ loamz_superset_home }}
+# Nothing but this machine may be talked to (the database and Loamz Data are both on it).
+IPAddressDeny=any
+IPAddressAllow=localhost
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

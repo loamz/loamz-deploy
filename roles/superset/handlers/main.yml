@@ -1,0 +1,6 @@
+---
+- name: Restart superset
+  ansible.builtin.systemd:
+    name: superset
+    state: restarted
+    daemon_reload: true

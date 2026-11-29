@@ -1,0 +1,7 @@
+---
+- name: Restart airflow
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: restarted
+    daemon_reload: true
+  loop: [airflow-api, airflow-scheduler, airflow-dag-processor, airflow-triggerer]

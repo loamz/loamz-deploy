@@ -1,0 +1,67 @@
+---
+- name: Install Redis without starting the default package service
+  ansible.builtin.apt:
+    name: redis-server
+    state: present
+    policy_rc_d: 101
+
+- name: Create the Superset Redis configuration directory
+  ansible.builtin.file:
+    path: "{{ loamz_superset_redis_config_dir }}"
+    owner: root
+    group: redis
+    mode: "0750"
+    state: directory
+
+- name: Write the Redis ACL
+  ansible.builtin.copy:
+    dest: "{{ loamz_superset_redis_config_dir }}/redis.acl"
+    content: "user default on >{{ loamz_superset_redis_password }} ~* &* +@all\n"
+    owner: root
+    group: redis
+    mode: "0640"
+  no_log: true
+  register: superset_redis_acl
+
+- name: Write Superset's Redis password file
+  ansible.builtin.copy:
+    dest: "{{ loamz_superset_config_dir }}/redis.password"
+    content: "{{ loamz_superset_redis_password }}"
+    owner: root
+    group: "{{ loamz_superset_group }}"
+    mode: "0640"
+  no_log: true
+  notify: Restart superset
+
+- name: Write the dedicated Redis configuration and unit
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - src: redis.conf.j2
+      dest: "{{ loamz_superset_redis_config_dir }}/redis.conf"
+    - src: superset-redis.service.j2
+      dest: /etc/systemd/system/loamz-superset-redis.service
+  register: superset_redis_config
+
+- name: Start the Superset Redis instance
+  ansible.builtin.systemd:
+    name: loamz-superset-redis
+    daemon_reload: true
+    enabled: true
+    state: "{{ 'restarted' if superset_redis_acl.changed or superset_redis_config.changed else 'started' }}"
+
+- name: Verify Redis authentication and connectivity
+  ansible.builtin.command:
+    argv: [redis-cli, -h, 127.0.0.1, -p, "{{ loamz_superset_redis_port }}", PING]
+  environment:
+    REDISCLI_AUTH: "{{ loamz_superset_redis_password }}"
+  register: superset_redis_health
+  changed_when: false
+  until: superset_redis_health.stdout | default('') == 'PONG'
+  retries: 10
+  delay: 1
+  no_log: true
