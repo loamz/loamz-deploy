@@ -1,5 +1,9 @@
+{% set worker = agents_unit_worker | default(false) | bool %}
+{% set split = agents_split_workers | default(false) | bool %}
+{% set port = 8001 if worker else 8000 %}
+{% set roles = 'runtime,jobs' if worker else ('gateway,admin,tools' if split else 'all') %}
 [Unit]
-Description=Loamz Agents (the agent server)
+Description=Loamz Agents {{ "background worker" if worker else "API" }}
 After=network-online.target postgresql.service keycloak.service
 Wants=network-online.target
 
@@ -8,12 +12,16 @@ User=loamz-agents
 Group=loamz-agents
 WorkingDirectory=/var/lib/loamz-agents
 EnvironmentFile=/etc/loamz-agents/settings.env
-ExecStart=/opt/loamz-agents/venv/bin/loamz-agents-server serve --roles all --host 127.0.0.1 --port 8000
+ExecStart=/opt/loamz-agents/venv/bin/loamz-agents-server serve --roles {{ roles }} --host 127.0.0.1 --port {{ port }}
+{% if split %}
+ExecStartPost=/opt/loamz-agents/wait-for-health {{ port }}
+TimeoutStartSec=45
+{% endif %}
 Restart=on-failure
 RestartSec=5
 # It shares the machine with chat and sign-in: it may never use more than this.
-MemoryHigh=2500M
-MemoryMax=3G
+MemoryHigh={{ "2G" if worker else ("768M" if split else "2500M") }}
+MemoryMax={{ "2500M" if worker else ("1G" if split else "3G") }}
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

@@ -1,0 +1,17 @@
+---
+- name: Install the service health probe
+  ansible.builtin.copy:
+    src: wait-for-health
+    dest: /opt/loamz-agents/wait-for-health
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the worker unit
+  ansible.builtin.template:
+    src: loamz-agents.service.j2
+    dest: /etc/systemd/system/loamz-agents-worker.service
+    mode: "0644"
+  vars:
+    agents_unit_worker: true
+  notify: Restart loamz-agents worker

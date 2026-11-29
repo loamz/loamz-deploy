@@ -3,3 +3,11 @@
     name: loamz-agents
     state: restarted
     daemon_reload: true
+
+- name: Restart loamz-agents worker
+  listen: Restart loamz-agents
+  ansible.builtin.systemd:
+    name: loamz-agents-worker
+    state: restarted
+    daemon_reload: true
+  when: agents_split_workers | default(false) | bool

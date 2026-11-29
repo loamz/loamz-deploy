@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+for attempt in $(seq 1 20); do
+    if curl --fail --silent --max-time 1 "http://127.0.0.1:$1/health" >/dev/null; then
+        exit 0
+    fi
+    sleep 1
+done
+echo "Loamz Agents health endpoint on port $1 did not answer" >&2
+exit 1

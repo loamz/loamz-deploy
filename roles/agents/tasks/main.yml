@@ -124,6 +124,13 @@
         name: loamz_agents
         owner: loamz_agents
 
+    - name: Check the Redis URL from the deployment secrets
+      ansible.builtin.assert:
+        that: (agents_redis_url | default('')) is match('^rediss?://\S+\Z')
+        fail_msg: Set agents_redis_url in the encrypted deployment secrets before enabling split workers.
+      no_log: true
+      when: agents_split_workers | default(false) | bool
+
     - name: Settings
       no_log: true
       ansible.builtin.template:
@@ -141,12 +148,27 @@
         mode: "0644"
       notify: Restart loamz-agents
 
+    - name: Configure the background worker when requested
+      ansible.builtin.import_tasks: split.yml
+      when: agents_split_workers | default(false) | bool
+
     - name: Running, and on at every boot
       ansible.builtin.systemd:
         name: loamz-agents
         state: started
         enabled: true
         daemon_reload: true
+
+    - name: Flush service restarts before checking the API
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable the background worker
+      ansible.builtin.systemd:
+        name: loamz-agents-worker
+        state: started
+        enabled: true
+        daemon_reload: true
+      when: agents_split_workers | default(false) | bool
 
     - name: It answers
       ansible.builtin.uri:
