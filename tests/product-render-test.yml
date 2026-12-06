@@ -16,6 +16,7 @@
     auth_domain: auth.loamz.com
     acme_email: ""
   tasks:
+    - ansible.builtin.file: { path: /tmp/product-render, state: directory, mode: "0700" }
     - ansible.builtin.template: { src: ../roles/product/templates/settings.env.j2, dest: /tmp/product-render/settings.env }
       delegate_to: localhost
     - ansible.builtin.template: { src: ../roles/product/templates/product.service.j2, dest: /tmp/product-render/unit.service }
