@@ -4,6 +4,8 @@
 #   ./build.sh [target]     target defaults to aarch64-unknown-linux-gnu.2.35 (Oracle's Ubuntu 24.04 ARM)
 #   LEGAL=on                            show the privacy, terms and consent screens (only once docs/legal has no OWNER TO markers)
 #   AUTH_URL=https://auth.example.com   where people sign in (Keycloak); the web app is built to use it
+#   VITE_AGENTS_CONSOLE_ORIGIN=https://agents.example.com   optional dedicated Rust Agents console origin
+#   VITE_AGENTS_WORKSPACE=workspace-id                      optional initial workspace in the frame
 # Needs: cargo-zigbuild and zig (or `pip install ziglang`), wasm-pack, pnpm.
 # The previous build is saved first (see ./release.sh), so ./release.sh rollback can put it back.
 set -euo pipefail

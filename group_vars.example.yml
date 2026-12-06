@@ -27,7 +27,14 @@ blob_budget_mb: 20000
 # `org` is the organization (tenant) it serves; leave it empty for an agent that serves personal accounts.
 agents:
   - { name: helper, email: "helper@agents.example.com", display: "Helper", org: "" }
-# Loamz Agents on this machine (the agent server and the chat bridge). Needs the key of agents_model's provider in group_vars/secrets.yml.
+# Deploy the Chat bridge only after the standalone Rust Agents server is ready.
+# Set rust_agent_id on each configured agent above to its published ID in this workspace.
+chat_agents_enabled: false
+agents_rust_url: http://127.0.0.1:8011
+agents_rust_workspace: ""
+agents_rust_console_origin: https://agents.example.com
+
+# The legacy Agents service is an independent role.
 agents_enabled: false
 # provider/model: openai/gpt-5.4-mini, groq/openai/gpt-oss-120b (free tier, no card), gemini/..., openrouter/...
 agents_model: "openai/gpt-5.4-mini"

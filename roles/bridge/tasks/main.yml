@@ -1,6 +1,29 @@
 # The chat bridge: each AI agent is a member of encrypted chats through its own device. One service per agent
 # (chat-bridge@NAME). Needs the agent's Keycloak client (made by the keycloak role from the `agents` list) and the agents server.
 - block:
+    - name: Each bridge has a Rust Agents workspace and published agent ID
+      ansible.builtin.assert:
+        that:
+          - (agents_rust_workspace | default('')) is match('^[A-Za-z0-9_-]+$')
+          - (item.rust_agent_id | default('')) is match('^[A-Za-z0-9_-]+$')
+      loop: "{{ agents | default([]) }}"
+      loop_control: { label: "{{ item.name }}" }
+
+    - name: Account for the bridge
+      ansible.builtin.user:
+        name: loamz-agents
+        system: true
+        shell: /usr/sbin/nologin
+        home: /var/lib/loamz-agents
+
+    - name: Bridge installation directory
+      ansible.builtin.file:
+        path: /opt/loamz-agents
+        state: directory
+        owner: root
+        group: loamz-agents
+        mode: "0755"
+
     - name: Bridge program
       ansible.builtin.copy:
         src: artifacts/chat-bridge
@@ -73,4 +96,6 @@
         daemon_reload: true
       loop: "{{ agents | default([]) }}"
       loop_control: { label: "{{ item.name }}" }
-  when: (agents_enabled | default(false)) | bool
+  when:
+    - (chat_agents_enabled | default(false)) | bool
+    - agents | default([]) | length > 0
