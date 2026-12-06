@@ -21,21 +21,22 @@
 			}
 		}
 	}
-{% if (agents_enabled | default(false)) | bool %}
-	# The agent server's internal routes (erase, connector tokens) are for this machine, never for the public address.
-	handle /agents-api/api/v1/internal/* {
+	# Chat uses these two Rust Agents routes for account erasure.
+	handle_path /agents-api/* {
+{% if (chat_agents_enabled | default(false)) | bool %}
+		@agents_workspaces {
+			method GET
+			path /api/v1/workspaces
+		}
+		@agents_erasures {
+			method POST
+			path_regexp ^/api/v1/workspaces/[^/]+/erasures$
+		}
+		reverse_proxy @agents_workspaces {{ agents_rust_url | default('http://127.0.0.1:8011') }}
+		reverse_proxy @agents_erasures {{ agents_rust_url | default('http://127.0.0.1:8011') }}
+{% endif %}
 		respond 404
 	}
-	# The agent server, same address as the app (no cross-site calls). Replies stream, so nothing is buffered.
-	handle_path /agents-api/* {
-		reverse_proxy 127.0.0.1:8000 {
-			flush_interval -1
-			transport http {
-				response_header_timeout 0
-			}
-		}
-	}
-{% endif %}
 	handle /healthz {
 		reverse_proxy 127.0.0.1:8090
 	}
@@ -54,7 +55,7 @@
 		# Only our own scripts run; 'wasm-unsafe-eval' is for the encryption module. Photos and voice notes are
 		# decrypted into blob: addresses. Work sign-in talks to the company's identity server. www.googleapis.com is for backups kept in the person's
 		# own Google Drive (a sealed file, sent from their device with their own permission).
-		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data: https://*.googleusercontent.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://{{ auth_domain }} https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data: https://*.googleusercontent.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://{{ auth_domain }} https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; {% if (chat_agents_enabled | default(false)) | bool %}frame-src {{ agents_rust_console_origin }}; {% endif %}frame-ancestors 'none'; object-src 'none'"
 	}
 
 	# Hashed build files never change; the page itself must always be fresh.

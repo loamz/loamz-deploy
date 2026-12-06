@@ -1,3 +1,10 @@
+- name: Chat frames a dedicated HTTPS Agents console origin
+  ansible.builtin.assert:
+    that:
+      - (agents_rust_console_origin | default('')) is match('^https://[A-Za-z0-9.-]+(:[0-9]+)?$')
+      - agents_rust_console_origin != 'https://' ~ domain
+  when: (chat_agents_enabled | default(false)) | bool
+
 - name: Caddy's package source
   ansible.builtin.shell: |
     set -e
