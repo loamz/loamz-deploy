@@ -10,3 +10,9 @@ agents_admins: ""
 # search: set SEARCH_API_KEY in the environment, or search_api_key in group_vars/secrets.yml.
 agents_web_fetch: true
 search_api_key: "{{ lookup('env', 'SEARCH_API_KEY') }}"
+# The document reader, so knowledge imports take PDF and Office files as well as text (no OCR of scans). Not in the
+# container used to test this playbook, which cannot run containers of its own.
+agents_reader: "{{ ansible_virtualization_type | default('') not in ['docker', 'container'] }}"
+agents_reader_memory_mb: 1536
+agents_reader_subnet: 10.231.14.0/29
+agents_reader_ip: 10.231.14.2

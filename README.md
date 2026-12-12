@@ -29,6 +29,8 @@ the first time** and never pass through git, this folder or a chat. Back up the 
 4. **Build** (ARM by default, which suits Oracle's machine; pass another target for an x86 VPS):
    `AUTH_URL=https://auth.example.com ./build.sh` (or add `x86_64-unknown-linux-gnu.2.35` for an x86 machine)
    Then Agents, from a `loamz-agents` checkout next to this one: `./build-agents.sh`
+   This also packs the document reader (PDF and Office files for knowledge; no OCR of scans). The server builds it and
+   runs it in a container with no route out; turn it off with `agents_reader: false`.
    Then the website, from a `loamz-platform` checkout next to this one:
    `AUTH_URL=https://auth.example.com ./build-site.sh`
 5. **Install:** `ansible-playbook site.yml`

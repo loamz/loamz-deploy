@@ -1,0 +1,92 @@
+---
+# The document reader (loamz-agents `reader/`, Python): PDF, Office, OpenDocument and HTML for knowledge imports. It runs in a
+# container on a network with no route out, so a hostile upload cannot reach the internet, this machine or cloud metadata.
+# ./build-agents.sh puts its source in artifacts/agents-reader.tar; the image is built here when that changes.
+- name: Reader, the image builder
+  ansible.builtin.apt:
+    name: docker-buildx
+    state: present
+
+- name: Reader, folders
+  ansible.builtin.file:
+    path: /etc/loamz-reader
+    state: directory
+    mode: "0700"
+
+- name: Reader, source
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/artifacts/agents-reader.tar"
+    dest: /etc/loamz-reader/source.tar
+    mode: "0600"
+  # A build saved before the reader existed has no source: after ./release.sh rollback the image already there stays.
+  when: (playbook_dir ~ '/artifacts/agents-reader.tar') is file
+  register: reader_source
+
+- name: Reader, is the image there
+  ansible.builtin.command:
+    argv: [docker, image, inspect, "loamz-reader:latest"]
+  register: reader_image
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Reader, image
+  when: reader_source is changed or reader_image.rc != 0
+  ansible.builtin.shell: |
+    set -euo pipefail
+    ctx=$(mktemp -d)
+    trap 'rm -rf "$ctx"' EXIT
+    tar -xf /etc/loamz-reader/source.tar -C "$ctx"
+    DOCKER_BUILDKIT=1 docker build -q -f "$ctx/reader/Dockerfile" -t loamz-reader:latest "$ctx"
+  args:
+    executable: /bin/bash
+  register: reader_built
+
+- name: Reader, a network with no route out
+  ansible.builtin.shell: |
+    docker network inspect loamz-reader >/dev/null 2>&1 && exit 0
+    docker network create --internal --subnet {{ agents_reader_subnet }} loamz-reader >/dev/null
+    echo created
+  register: reader_network
+  changed_when: "'created' in reader_network.stdout"
+
+- name: Reader, a token only the two of them know
+  ansible.builtin.shell: umask 077; openssl rand -hex 32 > /etc/loamz-reader/token
+  args:
+    creates: /etc/loamz-reader/token
+
+- name: Reader, read the token
+  ansible.builtin.slurp:
+    src: /etc/loamz-reader/token
+  register: reader_token_file
+  no_log: true
+
+- name: Reader, settings
+  no_log: true
+  ansible.builtin.copy:
+    content: "LOAMZ_READER_AUTH_TOKEN={{ reader_token_file.content | b64decode | trim }}\n"
+    dest: /etc/loamz-reader/reader.env
+    mode: "0600"
+  register: reader_settings
+
+- name: Reader, service
+  ansible.builtin.template:
+    src: loamz-reader.service.j2
+    dest: /etc/systemd/system/loamz-reader.service
+    mode: "0644"
+  register: reader_unit
+
+- name: Reader, running, and on at every boot
+  ansible.builtin.systemd:
+    name: loamz-reader
+    daemon_reload: true
+    enabled: true
+    state: "{{ 'restarted' if (reader_built is changed or reader_settings is changed or reader_unit is changed) else 'started' }}"
+
+- name: Reader, answers
+  ansible.builtin.uri:
+    url: "http://{{ agents_reader_ip }}:8080/v1/health"
+  register: reader_health
+  until: reader_health.status | default(0) == 200
+  retries: 30
+  delay: 2

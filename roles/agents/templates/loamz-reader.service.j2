@@ -1,0 +1,17 @@
+[Unit]
+Description=Loamz document reader
+After=docker.service
+Requires=docker.service
+
+[Service]
+ExecStartPre=-/usr/bin/docker rm -f loamz-reader
+# Read-only, no capabilities, capped: it parses files other people upload.
+ExecStart=/usr/bin/docker run --rm --name loamz-reader --network loamz-reader --ip {{ agents_reader_ip }} \
+  --env-file /etc/loamz-reader/reader.env --read-only --tmpfs /tmp:size=512m --cap-drop ALL \
+  --security-opt no-new-privileges --memory {{ agents_reader_memory_mb }}m --cpus 1.5 --pids-limit 256 loamz-reader:latest
+ExecStop=/usr/bin/docker stop loamz-reader
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
