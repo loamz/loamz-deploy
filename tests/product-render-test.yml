@@ -14,6 +14,8 @@
     product_env: { data: { LOAMZ_DATA_OIDC_ISSUER: "https://auth.loamz.com/realms/loamz" } }
     domain: chat.loamz.com
     auth_domain: auth.loamz.com
+    website_domain: loamz.com
+    website_redirects: [www.loamz.com]
     acme_email: ""
   tasks:
     - ansible.builtin.file: { path: /tmp/product-render, state: directory, mode: "0700" }
@@ -29,3 +31,6 @@
           - "'MemoryMax=4608M' in lookup('file', '/tmp/product-render/unit.service')"
           - "'\ndata.loamz.com {' in lookup('file', '/tmp/product-render/Caddyfile')"
           - "'reverse_proxy 127.0.0.1:8020' in lookup('file', '/tmp/product-render/Caddyfile')"
+          - "'\nloamz.com {' in lookup('file', '/tmp/product-render/Caddyfile')"
+          - "'root * /opt/loamz-site' in lookup('file', '/tmp/product-render/Caddyfile')"
+          - "'redir https://loamz.com{uri} permanent' in lookup('file', '/tmp/product-render/Caddyfile')"

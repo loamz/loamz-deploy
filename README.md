@@ -28,13 +28,15 @@ the first time** and never pass through git, this folder or a chat. Back up the 
    ```
 4. **Build** (ARM by default, which suits Oracle's machine; pass another target for an x86 VPS):
    `AUTH_URL=https://auth.example.com ./build.sh` (or add `x86_64-unknown-linux-gnu.2.35` for an x86 machine)
+   Then the website, from a `loamz-platform` checkout next to this one:
+   `AUTH_URL=https://auth.example.com ./build-site.sh`
 5. **Install:** `ansible-playbook site.yml`
 6. **Keep the authority key safe:** `ansible-playbook backup-secrets.yml`. It copies the secrets to `secrets-backup/` here
    (git ignores it). Move that somewhere private. Losing the authority key means every person sets their devices up again.
 
 ## Later updates
 
-`./build.sh && ansible-playbook site.yml` installs a new version and restarts the server. The database upgrades itself on start.
+`./build.sh && ./build-site.sh && ansible-playbook site.yml` installs a new version and restarts the server. The database upgrades itself on start.
 
 ## Not done here, on purpose
 
