@@ -1,0 +1,12 @@
+---
+# Publishes only the website (loamz.com). Chat, sign-in and every other service are left as they are.
+#   AUTH_URL=https://auth.example.com ./build-site.sh
+#   ansible-playbook website.yml
+- name: The website only
+  hosts: chat
+  become: true
+  tasks:
+    - name: Publish it
+      ansible.builtin.include_role:
+        name: caddy
+        tasks_from: website-only.yml

@@ -40,6 +40,7 @@ jobs:
       - name: The playbooks parse
         run: |
           ansible-playbook --syntax-check -i inventory.example.ini site.yml
+          ansible-playbook --syntax-check -i inventory.example.ini website.yml
           ansible-playbook --syntax-check -i inventory.example.ini backup-secrets.yml
       - name: The scripts, and the backup and restore scripts as they render, are valid shell
         run: |

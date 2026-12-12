@@ -36,6 +36,8 @@ the first time** and never pass through git, this folder or a chat. Back up the 
 
 ## Later updates
 
+To publish only the website: `./build-site.sh` (with `AUTH_URL` as above), then `ansible-playbook website.yml`.
+
 `./build.sh && ./build-site.sh && ansible-playbook site.yml` installs a new version and restarts the server. The database upgrades itself on start.
 
 ## Not done here, on purpose

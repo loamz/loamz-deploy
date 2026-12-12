@@ -23,6 +23,7 @@
       delegate_to: localhost
     - ansible.builtin.template: { src: ../roles/product/templates/product.service.j2, dest: /tmp/product-render/unit.service }
     - ansible.builtin.template: { src: ../roles/caddy/templates/Caddyfile.j2, dest: /tmp/product-render/Caddyfile }
+    - ansible.builtin.template: { src: ../roles/caddy/templates/website.caddy.j2, dest: /tmp/product-render/website.caddy }
     - ansible.builtin.assert:
         that:
           - "'LOAMZ_DATA_DATABASE_URL=postgres://loamz_data:secret@127.0.0.1/loamz_data' in lookup('file', '/tmp/product-render/settings.env')"
@@ -31,6 +32,7 @@
           - "'MemoryMax=4608M' in lookup('file', '/tmp/product-render/unit.service')"
           - "'\ndata.loamz.com {' in lookup('file', '/tmp/product-render/Caddyfile')"
           - "'reverse_proxy 127.0.0.1:8020' in lookup('file', '/tmp/product-render/Caddyfile')"
-          - "'\nloamz.com {' in lookup('file', '/tmp/product-render/Caddyfile')"
-          - "'root * /opt/loamz-site' in lookup('file', '/tmp/product-render/Caddyfile')"
-          - "'redir https://loamz.com{uri} permanent' in lookup('file', '/tmp/product-render/Caddyfile')"
+          - "'\nimport /etc/caddy/website.caddy' in lookup('file', '/tmp/product-render/Caddyfile')"
+          - "'\nloamz.com {' in lookup('file', '/tmp/product-render/website.caddy')"
+          - "'root * /opt/loamz-site' in lookup('file', '/tmp/product-render/website.caddy')"
+          - "'redir https://loamz.com{uri} permanent' in lookup('file', '/tmp/product-render/website.caddy')"

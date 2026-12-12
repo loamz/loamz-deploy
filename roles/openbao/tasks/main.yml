@@ -94,6 +94,7 @@
 - name: Is there a terminal to show the bootstrap credentials on?
   ansible.builtin.shell: test -w /dev/tty
   delegate_to: localhost
+  become: false
   register: openbao_has_tty
   changed_when: false
   failed_when: false
@@ -148,6 +149,7 @@
     chmod 0600 "{{ openbao_credentials_file }}"
     {% endif %}
   delegate_to: localhost
+  become: false
   no_log: true
   changed_when: false
   when: openbao_init_result is defined and openbao_init_result.json is defined and openbao_init_result.json.root_token is defined
