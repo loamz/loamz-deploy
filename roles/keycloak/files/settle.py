@@ -35,6 +35,8 @@ def main() -> int:
     # "required": whoever signs in with a password must also give a one-time code, and is made to set one up at their next sign-in.
     # "off": Keycloak's own browser flow. Sign-in through Google is not asked here: its second step is Google's.
     ap.add_argument("--mfa", choices=("required", "off"), default="required")
+    # The Agents console, when this installation has it: the address it is served at. Its sign-in client is made if missing.
+    ap.add_argument("--console-origin", default="")
     a = ap.parse_args()
     password = a.password or open(a.password_file).read().strip()
     changed: list[str] = []
@@ -159,6 +161,22 @@ def main() -> int:
                 "config": {"included.custom.audience": a.agents_audience, "id.token.claim": "false",
                            "access.token.claim": "true"}})
             changed.append("agents audience in the chat token")
+
+    # 5b. The Agents console signs people in itself (PKCE); its tokens are for the agents API.
+    if a.console_origin:
+        _, found = call("GET", f"{r}/clients?clientId=loamz-console", token=tok)
+        if not found:
+            call("POST", f"{r}/clients", token=tok, data={
+                "clientId": "loamz-console", "name": "Loamz Agents", "enabled": True, "protocol": "openid-connect",
+                "publicClient": True, "standardFlowEnabled": True, "directAccessGrantsEnabled": False,
+                "implicitFlowEnabled": False, "serviceAccountsEnabled": False,
+                "redirectUris": [f"{a.console_origin}/auth/callback"], "webOrigins": [a.console_origin],
+                "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": f"{a.console_origin}/*"},
+                "protocolMappers": [{
+                    "name": "agents audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+                    "consentRequired": False,
+                    "config": {"included.custom.audience": a.agents_audience, "id.token.claim": "false", "access.token.claim": "true"}}]})
+            changed.append("Agents console client")
 
     # 6. Each AI agent has its own service-account client. Its token says `loamz_kind: agent` (only this client's mapper can set
     #    that, so no person can pretend to be an agent), is meant for chat and for the agents API, and names its organization.

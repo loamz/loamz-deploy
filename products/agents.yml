@@ -1,4 +1,4 @@
-# Loamz Agents: conversations, the model and the tool loop (Python server). Live. It has no web app of its own: its console runs inside Chat.
+# Loamz Agents: conversations, the model and the tool loop (Rust server). It serves its own console, which Chat may frame.
 schema: 1
 id: agents
 name: Loamz Agents
@@ -6,11 +6,17 @@ kind: engine
 state: live
 repo: loamz-agents
 urls:
-  api: https://chat.loamz.com/agents-api
-  internal: http://127.0.0.1:8000
+  app: https://agents.loamz.com
+  api: https://agents.loamz.com/api
+  internal: http://127.0.0.1:8011
 identity:
   audience: loamz-agents
   clients:
+    - id: loamz-console
+      type: public
+      purpose: The Agents console (authorization code with PKCE).
+      redirects: [https://agents.loamz.com/auth/callback]
+      origins: [https://agents.loamz.com]
     - id: loamz-agents
       type: confidential
       purpose: The agents server acting for a person; it exchanges their token (RFC 8693) for one for the product it calls.
@@ -25,11 +31,17 @@ tenant:
 agents:
   mode: none
 deploy:
-  kind: python
+  kind: binary
   unit: loamz-agents
-  port: 8000
-  health: /health/ready
-  memory_mb: 1536
+  args: serve
+  port: 8011
+  health: /healthz
+  memory_mb: 768
+  database: true
+  database_env: LOAMZ_AGENTS_DATABASE_URL
+  web: true
+  web_env: LOAMZ_AGENTS_CONSOLE_DIR
+  framed: true
 shell:
   icon: Bot
   order: 20

@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
-# Builds the wheels the agents role installs: the agent server and runtime (loamz-agents), the storage engines (also in loamz-agents)
-# and the client and identity libraries (loamz-python). They are pure Python, so one build serves any machine.
-#   ./build-agents.sh        (the two repositories sit next to this one; override with AGENTS_REPO, PYTHON_REPO)
-# Run it after ./build.sh (that one empties artifacts/).
+# Builds what the product role installs for Agents, from a loamz-agents checkout: the ARM server binary (artifacts/agents/) and
+# its console (artifacts/agents-web/).
+#   ./build-agents.sh [target]     target defaults to aarch64-unknown-linux-gnu.2.35 (Oracle's Ubuntu 24.04 ARM)
+#   AGENTS_REPO=../loamz-agents    where the checkout is (default: the folder next to this one)
+# Needs: cargo-zigbuild and zig, pnpm. Run it after ./build.sh (that one empties artifacts/).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-agents=${AGENTS_REPO:-$here/../loamz-agents}; py=${PYTHON_REPO:-$here/../loamz-python}
-out="$here/artifacts/wheels"; rm -rf "$out"; mkdir -p "$out"
-(cd "$agents" && uv build --package loamz-agents-server --wheel -o "$out" && uv build --package loamz-runtime --wheel -o "$out" && uv build --package loamz-engine --wheel -o "$out")
-(cd "$py" && uv build --package loamz-core --wheel -o "$out" && uv build --package loamz-identity --wheel -o "$out" && uv build --package loamz-data --wheel -o "$out")
-ls -1 "$out"
+root=$(cd "${AGENTS_REPO:-$here/../loamz-agents}" && pwd)
+target=${1:-aarch64-unknown-linux-gnu.2.35}
+rm -rf "$here/artifacts/agents" "$here/artifacts/agents-web"
+mkdir -p "$here/artifacts/agents"
+cd "$root/rs"
+cargo zigbuild --locked --release -p loamz-agents-server --no-default-features --features postgres --target "$target"
+cp "${CARGO_TARGET_DIR:-target}/${target%%.*}/release/loamz-agents" "$here/artifacts/agents/loamz-agents"
+cd "$root/web"
+pnpm install --frozen-lockfile
+pnpm build
+cp -r out "$here/artifacts/agents-web"
+echo "built: $here/artifacts/agents and $here/artifacts/agents-web"

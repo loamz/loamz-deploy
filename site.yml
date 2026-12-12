@@ -1,4 +1,20 @@
+---
 - name: Loamz on one machine
   hosts: chat
   become: true
-  roles: [base, postgres, keycloak, openbao, app, agents, mlflow, airflow, superset, data, bridge, product, caddy, backup]
+  roles:
+    - base
+    - postgres
+    - keycloak
+    - app
+    - agents
+    - product
+    # Loamz Data and what runs behind it (OpenBao, MLflow, Airflow, Superset): only with `loamz_data_enabled: true`.
+    - { role: openbao, when: loamz_data_enabled | default(false) | bool }
+    - { role: mlflow, when: loamz_data_enabled | default(false) | bool }
+    - { role: airflow, when: loamz_data_enabled | default(false) | bool }
+    - { role: superset, when: loamz_data_enabled | default(false) | bool }
+    - { role: data, when: loamz_data_enabled | default(false) | bool }
+    - bridge
+    - caddy
+    - backup

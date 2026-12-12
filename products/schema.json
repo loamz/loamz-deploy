@@ -261,6 +261,19 @@
         "unit": {
           "type": "string"
         },
+        "args": {
+          "type": "string",
+          "description": "Arguments the program is started with."
+        },
+        "web_env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]+$",
+          "description": "The setting that receives the web app's folder. Default LOAMZ_<ID>_WEB_DIR."
+        },
+        "framed": {
+          "type": "boolean",
+          "description": "The product says itself who may frame its pages (CSP frame-ancestors), so Caddy adds no X-Frame-Options."
+        },
         "port": {
           "type": "integer",
           "minimum": 1024,

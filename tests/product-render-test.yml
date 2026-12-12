@@ -4,6 +4,7 @@
   gather_facts: false
   vars:
     deployed_products: [data]
+    loamz_data_enabled: true
     product_id: data
     product: "{{ lookup('ansible.builtin.file', products_dir ~ '/data.yml') | from_yaml }}"
     product_dir: /opt/loamz-data
@@ -36,3 +37,33 @@
           - "'\nloamz.com {' in lookup('file', '/tmp/product-render/website.caddy')"
           - "'root * /opt/loamz-site' in lookup('file', '/tmp/product-render/website.caddy')"
           - "'redir https://loamz.com{uri} permanent' in lookup('file', '/tmp/product-render/website.caddy')"
+
+- hosts: localhost
+  gather_facts: false
+  vars:
+    deployed_products: [agents]
+    product_id: agents
+    product: "{{ lookup('ansible.builtin.file', products_dir ~ '/agents.yml') | from_yaml }}"
+    product_dir: /opt/loamz-agents
+    product_etc: /etc/loamz-agents
+    product_state: /var/lib/loamz-agents
+    product_user: loamz-agents
+    product_db_password: { content: "c2VjcmV0" }
+    domain: chat.loamz.com
+    auth_domain: auth.loamz.com
+    acme_email: ""
+    website_domain: loamz.com
+  tasks:
+    - ansible.builtin.template: { src: ../roles/product/templates/settings.env.j2, dest: /tmp/product-render/agents.env }
+    - ansible.builtin.template: { src: ../roles/product/templates/product.service.j2, dest: /tmp/product-render/agents.service }
+    - ansible.builtin.template: { src: ../roles/caddy/templates/Caddyfile.j2, dest: /tmp/product-render/Caddyfile.agents }
+    - ansible.builtin.assert:
+        that:
+          - "'LOAMZ_AGENTS_DATABASE_URL=postgres://loamz_agents:secret@127.0.0.1/loamz_agents' in lookup('file', '/tmp/product-render/agents.env')"
+          - "'LOAMZ_AGENTS_CONSOLE_DIR=/opt/loamz-agents/web' in lookup('file', '/tmp/product-render/agents.env')"
+          - "'ExecStart=/opt/loamz-agents/loamz-agents serve' in lookup('file', '/tmp/product-render/agents.service')"
+          - "'\nagents.loamz.com {' in lookup('file', '/tmp/product-render/Caddyfile.agents')"
+          - "'reverse_proxy 127.0.0.1:8011' in lookup('file', '/tmp/product-render/Caddyfile.agents')"
+          - "'redir https://loamz.com/products/data/' in lookup('file', '/tmp/product-render/Caddyfile.agents')"
+          - "'dns cloudflare' not in lookup('file', '/tmp/product-render/Caddyfile.agents')"
+

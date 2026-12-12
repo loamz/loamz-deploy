@@ -34,10 +34,12 @@ agents_rust_url: http://127.0.0.1:8011
 agents_rust_workspace: ""
 agents_rust_console_origin: https://agents.example.com
 
-# The legacy Agents service is an independent role.
-agents_enabled: false
-# provider/model: openai/gpt-5.4-mini, groq/openai/gpt-oss-120b (free tier, no card), gemini/..., openrouter/...
-agents_model: "openai/gpt-5.4-mini"
+# Products installed from products/*.yml. Agents needs an `A` record for its address (products/agents.yml: agents.loamz.com)
+# and an OpenAI key in OPENAI_API_KEY (or openai_api_key in secrets.yml).
+deployed_products: [agents]
+agents_model: "gpt-5.4-mini"
+# Loamz Data and what runs behind it. Its wildcard certificate needs a Caddy with your DNS provider's module.
+loamz_data_enabled: false
 
 # MLflow behind Loamz Data (traces, experiments, models, prompts). On by default; it listens on this machine only.
 loamz_mlflow_enabled: true
