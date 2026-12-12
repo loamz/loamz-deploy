@@ -1,0 +1,38 @@
+---
+# The website's files and its own piece of the Caddy configuration.
+- name: The website is built
+  ansible.builtin.stat:
+    path: "{{ playbook_dir }}/artifacts/site/index.html"
+  delegate_to: localhost
+  become: false
+  register: website_build
+
+- name: Say how to build it
+  ansible.builtin.assert:
+    that: website_build.stat.exists
+    fail_msg: "Build the website first: AUTH_URL=... ./build-site.sh"
+
+- name: Folder for the website
+  ansible.builtin.file:
+    path: /opt/loamz-site
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: The website
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/artifacts/site/"
+    dest: /opt/loamz-site/
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: The website's Caddy block
+  ansible.builtin.template:
+    src: website.caddy.j2
+    dest: /etc/caddy/website.caddy
+    mode: "0644"
+    validate: caddy validate --adapter caddyfile --config %s
+  notify: Reload caddy

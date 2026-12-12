@@ -1,0 +1,20 @@
+---
+# Puts the website on a server without touching anything else Caddy serves: the old static loamz.com blocks give way to
+# the import of website.caddy, and every other line of the configuration stays as it is (a copy of the old file is kept).
+- name: The website
+  ansible.builtin.include_tasks: website.yml
+
+- name: Caddy serves it in place of the old static page
+  ansible.builtin.replace:
+    path: /etc/caddy/Caddyfile
+    regexp: '(?s)# Static site: loamz\.com\..*?\nwww\.loamz\.com \{\n.*?\n\}\n'
+    replace: "import /etc/caddy/website.caddy\n"
+    backup: true
+    validate: caddy validate --adapter caddyfile --config %s
+  notify: Reload caddy
+
+- name: Read the configuration back
+  ansible.builtin.command: grep -c '^import /etc/caddy/website.caddy$' /etc/caddy/Caddyfile
+  register: website_imported
+  changed_when: false
+  failed_when: website_imported.rc != 0 and not ansible_check_mode
