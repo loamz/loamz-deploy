@@ -82,9 +82,14 @@
     - name: The settings Agents is installed with
       no_log: true
       ansible.builtin.set_fact:
-        product_env: "{{ (product_env | default({})) | combine({'agents': agents_env | combine((product_env | default({})).get('agents', {}))}) }}"
-        product_files: "{{ (product_files | default({})) | combine({'agents': {'openai-api-key': openai_api_key}}) }}"
+        product_env: "{{ (product_env | default({})) | combine({'agents': agents_env | combine(agents_web) | combine((product_env | default({})).get('agents', {}))}) }}"
+        product_files: "{{ (product_files | default({})) | combine({'agents': agents_keys}) }}"
       vars:
+        agents_web: >-
+          {{ ({'LOAMZ_AGENTS_WEB': 'on'} if agents_web_fetch | bool else {})
+             | combine({'LOAMZ_AGENTS_SEARCH_API_KEY_FILE': '/etc/loamz-agents/search-api-key'} if search_api_key | length > 0 else {}) }}
+        agents_keys: >-
+          {{ {'openai-api-key': openai_api_key} | combine({'search-api-key': search_api_key} if search_api_key | length > 0 else {}) }}
         agents_env:
           LOAMZ_AGENTS_LISTEN: "127.0.0.1:8011"
           LOAMZ_AGENTS_OIDC_ISSUER: "https://{{ auth_domain }}/realms/loamz"
