@@ -102,36 +102,39 @@
       EnvironmentFile=-/etc/caddy/dns.env
   notify: Reload caddy
 
-- name: Folders for the static sites
-  ansible.builtin.file:
-    path: "/opt/loamz-sites/{{ item.dir }}"
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-  loop: "{{ static_sites | default([]) }}"
+- name: The website's files
+  when: website_domain | length > 0
+  block:
+    - name: The website is built
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/artifacts/site/index.html"
+      delegate_to: localhost
+      become: false
+      register: website_build
 
-- name: The static sites' own pages
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/sites/{{ item.dir }}/"
-    dest: "/opt/loamz-sites/{{ item.dir }}/"
-    owner: root
-    group: root
-    mode: "0644"
-    directory_mode: "0755"
-  loop: "{{ static_sites | default([]) }}"
+    - name: Say how to build it
+      ansible.builtin.assert:
+        that: website_build.stat.exists
+        fail_msg: "Build the website first: AUTH_URL=... ./build-site.sh"
 
-- name: What every static site shares (stylesheet, icon)
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/sites/_shared/"
-    dest: "/opt/loamz-sites/{{ item.dir }}/"
-    owner: root
-    group: root
-    mode: "0644"
-    directory_mode: "0755"
-  loop: "{{ static_sites | default([]) }}"
+    - name: Folder for the website
+      ansible.builtin.file:
+        path: /opt/loamz-site
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
 
-- name: The site
+    - name: The website
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/artifacts/site/"
+        dest: /opt/loamz-site/
+        owner: root
+        group: root
+        mode: "0644"
+        directory_mode: "0755"
+
+- name: Caddy's configuration
   ansible.builtin.template:
     src: Caddyfile.j2
     dest: /etc/caddy/Caddyfile

@@ -5,7 +5,7 @@
 #   ./release.sh list          the saved builds, newest first
 #   ./release.sh rollback [N]  put saved build N back into artifacts/ (1 is the newest saved, the default). Then deploy it:
 #                              ansible-playbook site.yml
-# A rollback undoes the program, the web app and the agents' wheels. It does not undo a database migration: chat-server runs its
+# A rollback undoes the program, the web app, the website and the agents' wheels. It does not undo a database migration: chat-server runs its
 # migrations when it starts, so after a release that changed the database, restore the dump taken before it
 # (docs/runbooks/restore-database.md) as well.
 set -euo pipefail
@@ -29,7 +29,7 @@ case "${1:-}" in
     for d in $(saved); do
       n=$((n + 1))
       parts=""
-      for p in chat-server chat-bridge web wheels; do [ -e "$d/$p" ] && parts="$parts $p"; done
+      for p in chat-server chat-bridge web wheels site; do [ -e "$d/$p" ] && parts="$parts $p"; done
       echo "$n  $(basename "$d")  [$parts ]"
     done
     [ "$n" -gt 0 ] || echo "nothing saved yet: a build is saved when the next one starts"

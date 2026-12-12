@@ -1,4 +1,5 @@
-# Static sites served by Caddy, one folder each under /opt/loamz-sites (sources in sites/). Point each name's DNS at this
-# machine first, or Caddy cannot get its certificate. `redirect` names go to the main name. Override in group_vars if needed.
-static_sites:
-  - { domain: loamz.com, dir: loamz, redirect: [www.loamz.com] }
+---
+# The website, built by ./build-site.sh into artifacts/site. Point each name's DNS at this machine first, or Caddy cannot
+# get its certificate. `website_redirects` names go to the main name. Set `website_domain: ""` to serve no website.
+website_domain: loamz.com
+website_redirects: [www.loamz.com]
