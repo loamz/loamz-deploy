@@ -6,3 +6,7 @@ openai_base_url: "https://api.openai.com"
 agents_model: gpt-5.4-mini
 # Who may create workspaces: the Keycloak subjects, comma separated. Empty means the accounts of `founders`.
 agents_admins: ""
+# Let agents read public web pages (the server refuses private and cloud-metadata addresses). With a search key they can also
+# search: set SEARCH_API_KEY in the environment, or search_api_key in group_vars/secrets.yml.
+agents_web_fetch: true
+search_api_key: "{{ lookup('env', 'SEARCH_API_KEY') }}"

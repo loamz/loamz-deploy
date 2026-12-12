@@ -38,6 +38,8 @@ agents_rust_console_origin: https://agents.example.com
 # and an OpenAI key in OPENAI_API_KEY (or openai_api_key in secrets.yml).
 deployed_products: [agents]
 agents_model: "gpt-5.4-mini"
+# Agents may read public web pages. With an Exa key (SEARCH_API_KEY, or search_api_key in secrets.yml) they can also search.
+agents_web_fetch: true
 # Loamz Data and what runs behind it. Its wildcard certificate needs a Caddy with your DNS provider's module.
 loamz_data_enabled: false
 
