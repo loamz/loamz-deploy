@@ -84,6 +84,7 @@
 	}
 }
 
+{% if loamz_data_enabled | default(false) | bool %}
 # Loamz Data: account site and workspace workbench sites (*.data.loamz.com and data.loamz.com)
 {{ data_domain | default('data.loamz.com') }}, *.{{ data_domain | default('data.loamz.com') }} {
 	encode zstd gzip
@@ -147,12 +148,24 @@
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 }
+{% elif website_domain | default('') %}
+# Data is not deployed: its address leads to the website's page about it.
+{{ data_domain | default('data.loamz.com') }} {
+{% if caddy_tls_internal | default(false) or (ansible_virtualization_type | default('') in ['docker', 'container']) %}
+	tls internal
+{% endif %}
+	redir https://{{ website_domain }}/products/data/
+}
+{% endif %}
 
 {% for id in deployed_products | default([]) %}
 {% set prod = lookup('ansible.builtin.file', products_dir ~ '/' ~ id ~ '.yml') | from_yaml %}
 # {{ prod.name }}, from products/{{ id }}.yml. Its workspace sites (one host each) need a wildcard certificate: see docs/ARCHITECTURE.md.
 {{ prod.urls.app | regex_replace('^https://([^/]+).*$', '\\1') }} {
 	encode zstd gzip
+{% if caddy_tls_internal | default(false) or (ansible_virtualization_type | default('') in ['docker', 'container']) %}
+	tls internal
+{% endif %}
 	reverse_proxy 127.0.0.1:{{ prod.deploy.port }} {
 		# A long query or a live stream must not be buffered or cut short.
 		flush_interval -1
@@ -164,7 +177,9 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
+{% if not (prod.deploy.framed | default(false)) %}
 		X-Frame-Options DENY
+{% endif %}
 	}
 }
 

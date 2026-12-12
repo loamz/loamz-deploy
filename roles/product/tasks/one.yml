@@ -114,3 +114,14 @@
     state: started
     enabled: true
     daemon_reload: true
+
+- name: "{{ product_id }}: restart now if anything changed"
+  ansible.builtin.meta: flush_handlers
+
+- name: "{{ product_id }}: it answers"
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ product.deploy.port }}{{ product.deploy.health }}"
+  register: product_up
+  until: product_up.status == 200
+  retries: 30
+  delay: 3

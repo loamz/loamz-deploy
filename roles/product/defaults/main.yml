@@ -1,0 +1,4 @@
+---
+deployed_products: []
+# The registry, read by this role, Keycloak's and Caddy's.
+products_dir: "{{ playbook_dir }}/products"

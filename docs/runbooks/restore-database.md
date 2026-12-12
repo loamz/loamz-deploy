@@ -113,9 +113,9 @@ Execute this checklist on the first Monday of every month and record it in the *
 
 ## Encrypted backups (from 2026-10-27)
 Nightly dumps of the three databases (`chat`, `keycloak`, `loamz_agents`) and the agents' chat-bridge state (`agents-bridge-*.tar.enc`) are
-encrypted with `/etc/loamz-chat/backup.key` (made once on the server). **Copy that key, and `/etc/loamz-agents/sealing.key`, to your password
+encrypted with `/etc/loamz-chat/backup.key` (made once on the server). **Copy that key to your password
 manager:** `ansible-playbook backup-secrets.yml` fetches them into `secrets-backup/` in this repository. Without the backup key an off-machine copy
-cannot be opened; without the sealing key the agents server's stored conversations cannot be.
+cannot be opened; Keep it safe.
 
 To look at a dump on any machine that has the key at that path: `sudo loamz-chat-restore chat-YYYYMMDD-HHMM.dump.enc [database]`
 (default database `chat_restored`; it refuses to touch a live one). To bring a database back for real (stop the app, drop the empty

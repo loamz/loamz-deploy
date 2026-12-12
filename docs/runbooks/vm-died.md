@@ -15,19 +15,20 @@ One machine runs everything (an Oracle Always Free Ampere A1: 2 cores, 12 GB): P
    machine, `secrets-backup/<name in inventory.ini>/`, below called `<host>`). Under `<host>/` it must hold:
    - `etc/loamz-chat/{secrets.env,db-password,backup.key}`
    - `etc/keycloak/{admin-password,db-password}`
-   - `etc/loamz-agents/{sealing.key,db-password}`, `etc/loamz-agents/bridge-*.key`, `etc/loamz-agents/clients/*.secret`
+   - `etc/loamz-agents/db-password`, `etc/loamz-agents/bridge-*.key`, `etc/loamz-agents/clients/*.secret`
 
-   `backup.key` opens every backup; `sealing.key` opens everything the agents server stored. Neither can be made again.
+   `backup.key` opens every backup. It cannot be made again.
 3. The off-machine backups in B2 (keys in `group_vars/all/b2.env`): `db/daily/` and `db/monthly/` hold `chat-*.dump.enc`,
-   `keycloak-*.dump.enc`, `loamz_agents-*.dump.enc` and `agents-bridge-*.tar.enc`; `blobs/` holds files under 10 MB. A copy of
+   `keycloak-*.dump.enc`, `loamz_agents-*.dump.enc`, `agents-bridge-*.tar.enc`
+   and `agents-files-*.tar.enc` (uploads; unpack into `/var/lib/loamz-agents`, owned by `loamz-agents`); `blobs/` holds files under 10 MB. A copy of
    `group_vars/` and `inventory.ini` (both git-ignored).
 4. On your computer: `ansible-playbook`, `cargo-zigbuild` and `zig`, `wasm-pack`, `pnpm`, `uv`, and the sibling checkouts
-   `loamz-chat`, `loamz-agents`, ``loamz-python` (the builds read them).
+   `loamz-chat`, `loamz-agents` (the builds read them).
 
 ## 1. A new machine and DNS [owner only]
 
 1. Ubuntu 24.04 ARM (`loamz-chat/deploy/oracle/grab-vm.sh` helps when Oracle says "out of capacity"). Note its address, `<NEW_IP>`.
-2. In Cloudflare point `chat`, `auth`, `data`, `www` and the bare domain at `<NEW_IP>`, **DNS only** (grey cloud). Check: `dig +short chat.loamz.com`.
+2. In Cloudflare point `chat`, `auth`, `agents`, `data`, `www` and the bare domain at `<NEW_IP>`, **DNS only** (grey cloud). Check: `dig +short chat.loamz.com`.
 3. Put `<NEW_IP>` in `inventory.ini`, and check `ssh ubuntu@<NEW_IP> uptime`.
 
 ## 2. Put the secrets back before the first playbook run
@@ -44,8 +45,8 @@ The agents files must belong to the group `loamz-agents`, which exists only afte
 ## 3. Build and install
 
 ```bash
-AUTH_URL=https://auth.loamz.com ./build.sh      # server, bridge, web app (saves the previous build first: ./release.sh)
-./build-agents.sh                                # the agents wheels, built from the sibling checkouts
+AUTH_URL=https://auth.loamz.com LEGAL=on ./build.sh      # server, bridge, web app (saves the previous build first: ./release.sh)
+./build-agents.sh                                # Agents and its console, built from the sibling checkout
 ansible-playbook site.yml
 ```
 

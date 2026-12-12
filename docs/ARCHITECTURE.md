@@ -8,7 +8,7 @@ test rather than by memory. The plan that drives it is the owner's: adding produ
 
 | Role | Repositories | What it is |
 |---|---|---|
-| **Engines** | `loamz-chat` (Rust), `loamz-agents` (Python), `loamz-data` (Rust) | The servers, each with its own web app. They talk to each other only through public, versioned APIs. |
+| **Engines** | `loamz-chat` (Rust), `loamz-agents` (Rust), `loamz-data` (Rust) | The servers, each with its own web app. They talk to each other only through public, versioned APIs. |
 | **Clients** | `loamz-python`, `loamz-rs` | Thin public SDKs. Solutions are built on them as a library on top of the engines. They are not engines and hold no server code. `loamz-rs` is a placeholder until a Rust solution needs it. |
 | **Solutions** | `loamz-solutions` | Apps built on the engines through the SDKs; it offers tools to Agents over MCP. |
 | **UI kit** | `loamz-agents-ui` (made, not pushed or tagged) | `@loamz/design`, `@loamz/auth` (the PKCE core) and `@loamz/conversation` (stream reader, turn state, plain thread), with tests. No app depends on it yet: the design is still copied by script from `loamz-chat`, and Data copies the conversation core with `web/scripts/sync-ui.sh`. |
@@ -33,8 +33,7 @@ One Keycloak realm, `loamz`, signs everyone in. A Keycloak **organization is a t
 
 ## Why shared code is not shared code
 
-The engines are written in two languages, and the SDKs are for people outside. So the three token verifiers (Rust in Chat and Data,
-Python in Agents) stay separate and agree through **written conventions and conformance vectors**, a set of signed example tokens and
+The engines are separate products, and the SDKs are for people outside. So the three token verifiers (one in each engine, all Rust) stay separate and agree through **written conventions and conformance vectors**, a set of signed example tokens and
 expected outcomes that every engine's tests must pass. A shared Rust crate for Chat and Data is worth making only when a third Rust
 service needs it, or a security fix lands in one copy and the vectors show the other lagging twice. It would live in its own private repository,
 never in an SDK.

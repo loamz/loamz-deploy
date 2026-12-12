@@ -1,180 +1,96 @@
-# Loamz Agents (the agent server) next to chat, on the same machine. It is installed from wheels built on the owner's computer
-# (build-agents.sh), into its own Python 3.14 environment. Skipped entirely unless `agents_enabled` is true and the secrets exist.
-- name: Agents are switched on, and the model has a key
-  vars:
-    model_provider: "{{ (agents_model | default('openai/gpt-5.4-mini')).split('/')[0] }}"
-    model_keys: { openai: "{{ openai_api_key }}", groq: "{{ groq_api_key }}", gemini: "{{ gemini_api_key }}", google: "{{ gemini_api_key }}", openrouter: "{{ openrouter_api_key }}" }
-  ansible.builtin.assert:
-    that:
-      - (model_keys[model_provider] | default('')) | length > 0
-    fail_msg: "agents_model is {{ agents_model | default('openai/gpt-5.4-mini') }}: set the {{ model_provider }} key (openai_api_key, groq_api_key, gemini_api_key or openrouter_api_key) in group_vars/secrets.yml (never in git), or set agents_enabled: false."
-  when: (agents_enabled | default(false)) | bool
-
-- block:
-    - name: Program user
-      ansible.builtin.user:
-        name: loamz-agents
-        system: true
-        shell: /usr/sbin/nologin
-        home: /var/lib/loamz-agents
-        create_home: false
-
-    - name: Directories
-      ansible.builtin.file:
-        path: "{{ item.path }}"
-        state: directory
-        owner: "{{ item.owner }}"
-        group: loamz-agents
-        mode: "{{ item.mode }}"
-      loop:
-        - { path: /opt/loamz-agents, owner: root, mode: "0755" }
-        - { path: /opt/loamz-agents/wheels, owner: root, mode: "0755" }
-        - { path: /etc/loamz-agents, owner: root, mode: "0750" }
-        - { path: /var/lib/loamz-agents, owner: loamz-agents, mode: "0750" }
+---
+# Loamz Agents, before the product role installs it: the model key, who its admins are, and the move away from the old Python
+# server (its service is stopped and its database is renamed, never dropped).
+- name: Loamz Agents
+  when: "'agents' in (deployed_products | default([]))"
+  block:
+    - name: The model has a key, and the model is named without a provider
+      ansible.builtin.assert:
+        that:
+          - openai_api_key | length > 0
+          - "'/' not in agents_model | regex_replace('^openai/', '')"
+        fail_msg: "Set OPENAI_API_KEY in the environment (or openai_api_key in group_vars/secrets.yml), and agents_model without a provider, from OpenAI, such as gpt-5.4-mini."
 
     # The sign-in address must reach this machine without leaving it (a machine cannot always reach its own public address).
-    - name: The sign-in name points at this machine for the agent server
+    - name: The sign-in name points at this machine
       ansible.builtin.lineinfile:
         path: /etc/hosts
         line: "127.0.0.1 {{ auth_domain }}"
         regexp: "^127\\.0\\.0\\.1 {{ auth_domain | regex_escape }}$"
 
-    - name: Tools to install Python programs
-      ansible.builtin.apt:
-        name: [python3-venv, python3-pip]
-        state: present
-
-    - name: uv
-      ansible.builtin.pip:
-        name: uv
-        virtualenv: /opt/uv
-        virtualenv_command: python3 -m venv
-
-    - name: Wheels (our own packages, built by build-agents.sh)
-      ansible.posix.synchronize:
-        src: artifacts/wheels/
-        dest: /opt/loamz-agents/wheels/
-        delete: true
-        rsync_opts: ["--chmod=D755,F644"]
-      register: wheels
-
-    # uv's own Python goes in a shared folder: the default is root's home, which the service user cannot enter.
-    - name: Python 3.14 environment
-      ansible.builtin.shell: |
-        export UV_PYTHON_INSTALL_DIR=/opt/uv-python
-        /opt/uv/bin/uv venv --python 3.14 /opt/loamz-agents/venv
-        chmod -R a+rX /opt/uv-python /opt/loamz-agents/venv
-      args:
-        creates: /opt/loamz-agents/venv/bin/python
-
-    - name: The agent server and what it needs
-      ansible.builtin.command: >-
-        /opt/uv/bin/uv pip install --python /opt/loamz-agents/venv/bin/python
-        --find-links /opt/loamz-agents/wheels
-        {% if wheels.changed %}--reinstall-package loamz-agents-server --reinstall-package loamz-runtime --reinstall-package loamz-engine --reinstall-package loamz-identity --reinstall-package loamz-core --reinstall-package loamz-data{% endif %}
-        loamz-agents-server "loamz-runtime[openai,anthropic,gemini,redis,mcp,tools,data,code,postgres,logging]" loamz-identity loamz-data
-      environment:
-        UV_PYTHON_INSTALL_DIR: /opt/uv-python
-      register: installed
-      changed_when: "'Installed' in installed.stderr or 'Uninstalled' in installed.stderr"
-      notify: Restart loamz-agents
-
-    - name: The installed program is readable by the service user
-      ansible.builtin.file:
-        path: /opt/loamz-agents/venv
-        recurse: true
-        mode: "a+rX"
-
-    - name: Database password, made once
-      ansible.builtin.shell: |
-        umask 037
-        openssl rand -hex 24 > /etc/loamz-agents/db-password
-        chgrp loamz-agents /etc/loamz-agents/db-password
-      args:
-        creates: /etc/loamz-agents/db-password
-
-    - name: Sealing key for stored conversations, made once (back it up with the other secrets)
-      ansible.builtin.shell: |
-        umask 037
-        openssl rand -base64 32 > /etc/loamz-agents/sealing.key
-        chgrp loamz-agents /etc/loamz-agents/sealing.key
-      args:
-        creates: /etc/loamz-agents/sealing.key
-
-    - name: Read the database password
-      ansible.builtin.slurp: { src: /etc/loamz-agents/db-password }
-      register: agents_db_password
-      no_log: true
-
-    - name: Read the sealing key
-      ansible.builtin.slurp: { src: /etc/loamz-agents/sealing.key }
-      register: agents_sealing
-      no_log: true
-
-    - name: Database user
+    - name: Who may create workspaces
+      when: agents_admins | length == 0
       become_user: postgres
-      community.postgresql.postgresql_user:
-        name: loamz_agents
-        password: "{{ agents_db_password.content | b64decode | trim }}"
-      no_log: true
+      ansible.builtin.command:
+        argv: [psql, -d, keycloak, -At, -v, "emails={{ founders | default('') }}"]
+        stdin: >-
+          SELECT u.id FROM user_entity u JOIN realm r ON r.id = u.realm_id
+          WHERE r.name = 'loamz' AND lower(u.email) = ANY (string_to_array(lower(replace(:'emails', ' ', '')), ','));
+      register: agents_founder_ids
+      changed_when: false
+      check_mode: false
 
-    - name: Database
-      become_user: postgres
-      community.postgresql.postgresql_db:
-        name: loamz_agents
-        owner: loamz_agents
-
-    - name: Check the Redis URL from the deployment secrets
+    - name: There is at least one admin
       ansible.builtin.assert:
-        that: (agents_redis_url | default('')) is match('^rediss?://\S+\Z')
-        fail_msg: Set agents_redis_url in the encrypted deployment secrets before enabling split workers.
-      no_log: true
-      when: agents_split_workers | default(false) | bool
+        that: (agents_admins | length > 0) or (agents_founder_ids.stdout_lines | default([]) | length > 0)
+        fail_msg: "No account of `founders` exists yet. Sign in once with it, or set agents_admins to Keycloak user IDs."
 
-    - name: Settings
-      no_log: true
-      ansible.builtin.template:
-        src: settings.env.j2
-        dest: /etc/loamz-agents/settings.env
-        owner: root
-        group: loamz-agents
-        mode: "0640"
-      notify: Restart loamz-agents
+    - name: The old Python server, if this machine has it
+      ansible.builtin.stat:
+        path: /opt/loamz-agents/venv
+      register: agents_python
 
-    - name: Service definition
-      ansible.builtin.template:
-        src: loamz-agents.service.j2
-        dest: /etc/systemd/system/loamz-agents.service
-        mode: "0644"
-      notify: Restart loamz-agents
-
-    - name: Configure the background worker when requested
-      ansible.builtin.import_tasks: split.yml
-      when: agents_split_workers | default(false) | bool
-
-    - name: Running, and on at every boot
+    - name: Stop the old Python server
+      when: agents_python.stat.exists
       ansible.builtin.systemd:
-        name: loamz-agents
-        state: started
-        enabled: true
-        daemon_reload: true
+        name: "{{ item }}"
+        state: stopped
+        enabled: false
+      loop: [loamz-agents, loamz-agents-worker]
+      register: agents_stopped
+      failed_when: agents_stopped is failed and 'Could not find' not in (agents_stopped.msg | default(''))
 
-    - name: Flush service restarts before checking the API
-      ansible.builtin.meta: flush_handlers
+    - name: Is the agents database the old server's (tables, but none of the Rust server's migrations)?
+      become_user: postgres
+      ansible.builtin.command:
+        argv: [psql, -d, postgres, -At]
+        stdin: |
+          SELECT 1 FROM pg_database WHERE datname = 'loamz_agents';
+      register: agents_db
+      changed_when: false
+      check_mode: false
 
-    - name: Enable the background worker
-      ansible.builtin.systemd:
-        name: loamz-agents-worker
-        state: started
-        enabled: true
-        daemon_reload: true
-      when: agents_split_workers | default(false) | bool
+    - name: Look inside it
+      when: agents_db.stdout == '1'
+      become_user: postgres
+      ansible.builtin.command:
+        argv: [psql, -d, loamz_agents, -At]
+        stdin: |
+          SELECT CASE WHEN to_regclass('public._sqlx_migrations') IS NULL
+            AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')) THEN 'old' ELSE 'new' END;
+      register: agents_db_kind
+      changed_when: false
+      check_mode: false
 
-    - name: It answers
-      ansible.builtin.uri:
-        url: http://127.0.0.1:8000/health
-      register: agents_up
-      until: agents_up.status == 200
-      retries: 30
-      delay: 5
-  when: (agents_enabled | default(false)) | bool
+    - name: Keep the old server's data under another name
+      when: agents_db_kind.stdout | default('') == 'old'
+      become_user: postgres
+      ansible.builtin.command:
+        argv: [psql, -d, postgres, -v, ON_ERROR_STOP=1, -c, "ALTER DATABASE loamz_agents RENAME TO loamz_agents_python"]
+      changed_when: true
+
+    - name: The settings Agents is installed with
+      no_log: true
+      ansible.builtin.set_fact:
+        product_env: "{{ (product_env | default({})) | combine({'agents': agents_env | combine((product_env | default({})).get('agents', {}))}) }}"
+        product_files: "{{ (product_files | default({})) | combine({'agents': {'openai-api-key': openai_api_key}}) }}"
+      vars:
+        agents_env:
+          LOAMZ_AGENTS_LISTEN: "127.0.0.1:8011"
+          LOAMZ_AGENTS_OIDC_ISSUER: "https://{{ auth_domain }}/realms/loamz"
+          LOAMZ_AGENTS_ADMINS: "{{ agents_admins if agents_admins | length > 0 else agents_founder_ids.stdout_lines | join(',') }}"
+          LOAMZ_AGENTS_OPENAI_API_KEY_FILE: /etc/loamz-agents/openai-api-key
+          LOAMZ_AGENTS_OPENAI_BASE_URL: "{{ openai_base_url }}"
+          LOAMZ_AGENTS_MODEL: "{{ agents_model | regex_replace('^openai/', '') }}"
+          LOAMZ_AGENTS_FILES_DIR: /var/lib/loamz-agents/files
+          LOAMZ_AGENTS_FRAME_ORIGINS: "https://{{ domain }}"

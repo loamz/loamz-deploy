@@ -1,6 +1,8 @@
-# Model keys come from the environment of the computer running Ansible; group_vars/secrets.yml may override them. Only the key of the
-# provider named in `agents_model` is needed (openai/..., groq/..., gemini/..., openrouter/...).
+---
+# Loamz Agents is installed by the product role (`deployed_products: [agents]`); this role prepares what it needs.
+# The model key comes from the environment of the computer running Ansible; group_vars/secrets.yml may override it.
 openai_api_key: "{{ lookup('env', 'OPENAI_API_KEY') }}"
-groq_api_key: "{{ lookup('env', 'GROQ_API_KEY') }}"
-gemini_api_key: "{{ lookup('env', 'GEMINI_API_KEY') }}"
-openrouter_api_key: "{{ lookup('env', 'OPENROUTER_API_KEY') }}"
+openai_base_url: "https://api.openai.com"
+agents_model: gpt-5.4-mini
+# Who may create workspaces: the Keycloak subjects, comma separated. Empty means the accounts of `founders`.
+agents_admins: ""

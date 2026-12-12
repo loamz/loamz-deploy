@@ -59,8 +59,8 @@ def test_both_ends_of_a_token_exchange_must_agree(registry: Path) -> None:
 
 
 def test_two_products_may_not_share_a_port_a_client_or_an_audience(registry: Path) -> None:
-    edit(registry, "data.yml", lambda d: d["deploy"].update(port=8000) or d["urls"].update(internal="http://127.0.0.1:8000"))
-    assert any("port 8000 is already" in p for p in problems(registry))
+    edit(registry, "data.yml", lambda d: d["deploy"].update(port=8011) or d["urls"].update(internal="http://127.0.0.1:8011"))
+    assert any("port 8011 is already" in p for p in problems(registry))
     edit(registry, "data.yml", lambda d: d["identity"]["clients"][0].update(id="loamz-chat"))
     assert any("client loamz-chat is already" in p for p in problems(registry))
 

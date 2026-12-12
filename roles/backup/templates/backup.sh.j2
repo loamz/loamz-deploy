@@ -27,6 +27,15 @@ if [ -d "$state" ]; then
   rm -f "$tarball"
   dumps="$dumps $tarball.enc"
 fi
+# What people uploaded to Agents, encrypted like the rest.
+files=/var/lib/loamz-agents/files
+if [ -d "$files" ]; then
+  tarball="$dir/agents-files-$stamp.tar"
+  tar -C "$(dirname "$files")" -cf "$tarball" "$(basename "$files")"
+  openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass "file:$key" -in "$tarball" -out "$tarball.enc"
+  rm -f "$tarball"
+  dumps="$dumps $tarball.enc"
+fi
 find "$dir" \( -name '*.dump*' -o -name '*.tar*' \) -mtime +14 -delete
 {% set remote = backup_remote | default("b2:" ~ b2_bucket if b2_key | length > 0 else "") %}
 {% if remote %}

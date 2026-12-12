@@ -32,48 +32,52 @@
     group: caddy
     mode: "0750"
 
-- name: Read OpenBao AppRole credentials for Caddy DNS token
-  ansible.builtin.slurp:
-    src: "{{ item }}"
-  loop:
-    - /etc/loamz-data/credentials/openbao_role_id
-    - /etc/loamz-data/credentials/openbao_secret_id
-  register: caddy_openbao_creds
-  ignore_errors: true
-  no_log: true
+- name: The DNS token from OpenBao (Loamz Data's wildcard certificate)
+  when: loamz_data_enabled | default(false) | bool
+  block:
+    - name: Read OpenBao AppRole credentials for Caddy DNS token
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - /etc/loamz-data/credentials/openbao_role_id
+        - /etc/loamz-data/credentials/openbao_secret_id
+      register: caddy_openbao_creds
+      ignore_errors: true
+      no_log: true
 
-- name: Authenticate with OpenBao for DNS token
-  ansible.builtin.uri:
-    url: http://127.0.0.1:8200/v1/auth/approle/login
-    method: POST
-    body_format: json
-    body:
-      role_id: "{{ caddy_openbao_creds.results[0].content | b64decode | trim }}"
-      secret_id: "{{ caddy_openbao_creds.results[1].content | b64decode | trim }}"
-    status_code: 200
-  register: caddy_openbao_auth
-  when: caddy_openbao_creds is defined and caddy_openbao_creds.results is defined and caddy_openbao_creds.results[0].content is defined and caddy_openbao_creds.results[1].content is defined
-  no_log: true
-  ignore_errors: true
+    - name: Authenticate with OpenBao for DNS token
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8200/v1/auth/approle/login
+        method: POST
+        body_format: json
+        body:
+          role_id: "{{ caddy_openbao_creds.results[0].content | b64decode | trim }}"
+          secret_id: "{{ caddy_openbao_creds.results[1].content | b64decode | trim }}"
+        status_code: 200
+      register: caddy_openbao_auth
+      when: caddy_openbao_creds is defined and caddy_openbao_creds.results is defined and caddy_openbao_creds.results[0].content is defined and caddy_openbao_creds.results[1].content is defined
+      no_log: true
+      ignore_errors: true
 
-- name: Retrieve DNS challenge token from OpenBao
-  ansible.builtin.uri:
-    url: http://127.0.0.1:8200/v1/secret/data/loamz-data/dns
-    method: GET
-    headers:
-      X-Vault-Token: "{{ caddy_openbao_auth.json.auth.client_token }}"
-    status_code: 200
-  register: caddy_openbao_dns_resp
-  when: caddy_openbao_auth is defined and caddy_openbao_auth.json is defined and caddy_openbao_auth.json.auth is defined
-  no_log: true
-  ignore_errors: true
+    - name: Retrieve DNS challenge token from OpenBao
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8200/v1/secret/data/loamz-data/dns
+        method: GET
+        headers:
+          X-Vault-Token: "{{ caddy_openbao_auth.json.auth.client_token }}"
+        status_code: 200
+      register: caddy_openbao_dns_resp
+      when: caddy_openbao_auth is defined and caddy_openbao_auth.json is defined and caddy_openbao_auth.json.auth is defined
+      no_log: true
+      ignore_errors: true
 
-- name: Set DNS challenge token fact
-  ansible.builtin.set_fact:
-    caddy_dns_token: "{{ caddy_openbao_dns_resp.json.data.data.token if (caddy_openbao_dns_resp is defined and caddy_openbao_dns_resp.json is defined and caddy_openbao_dns_resp.json.data is defined and caddy_openbao_dns_resp.json.data.data is defined and caddy_openbao_dns_resp.json.data.data.token is defined) else (vault_dns_token | default('')) }}"
-  no_log: true
+    - name: Set DNS challenge token fact
+      ansible.builtin.set_fact:
+        caddy_dns_token: "{{ caddy_openbao_dns_resp.json.data.data.token if (caddy_openbao_dns_resp is defined and caddy_openbao_dns_resp.json is defined and caddy_openbao_dns_resp.json.data is defined and caddy_openbao_dns_resp.json.data.data is defined and caddy_openbao_dns_resp.json.data.data.token is defined) else (vault_dns_token | default('')) }}"
+      no_log: true
 
 - name: Write Caddy DNS challenge environment file
+  when: loamz_data_enabled | default(false) | bool
   ansible.builtin.copy:
     dest: /etc/caddy/dns.env
     owner: caddy

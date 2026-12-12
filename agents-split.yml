@@ -1,8 +1,0 @@
----
-- name: Deploy the Agents API and background worker separately
-  hosts: chat
-  become: true
-  vars:
-    agents_split_workers: true
-  roles:
-    - agents

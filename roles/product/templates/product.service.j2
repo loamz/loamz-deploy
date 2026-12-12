@@ -8,7 +8,7 @@ User={{ product_user }}
 Group={{ product_user }}
 WorkingDirectory={{ product_state }}
 EnvironmentFile={{ product_etc }}/settings.env
-ExecStart={{ product_dir }}/{{ product.deploy.unit }}
+ExecStart={{ product_dir }}/{{ product.deploy.unit }}{{ ' ' ~ product.deploy.args if product.deploy.args is defined else '' }}
 Restart=on-failure
 RestartSec=5
 # The machine is shared: a product may never use more than the memory the registry gave it.

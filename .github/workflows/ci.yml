@@ -44,7 +44,7 @@ jobs:
           ansible-playbook --syntax-check -i inventory.example.ini backup-secrets.yml
       - name: The scripts, and the backup and restore scripts as they render, are valid shell
         run: |
-          bash -n build.sh build-agents.sh release.sh
+          bash -n build.sh build-agents.sh build-site.sh release.sh
           python3 - <<'PY'
           import jinja2
           for name, args in [("backup", dict(backup_remote="b2:bucket", b2_key="k", b2_bucket="b", oci_namespace="ns", oci_archive_bucket="a")), ("restore", {})]:
